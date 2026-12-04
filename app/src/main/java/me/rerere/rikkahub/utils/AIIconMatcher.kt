@@ -34,6 +34,7 @@ fun computeAIIconByName(name: String): String? {
         PATTERN_SILLICON_CLOUD.containsMatchIn(lowerName) -> "siliconflow.svg"
         PATTERN_AIHUBMIX.containsMatchIn(lowerName) -> "aihubmix-color.svg"
         PATTERN_NAAPI.containsMatchIn(lowerName) -> "naapi-color.svg"
+        PATTERN_STA1N.containsMatchIn(lowerName) -> "sta1n.png"
         PATTERN_OLLAMA.containsMatchIn(lowerName) -> "ollama.svg"
         PATTERN_GITHUB.containsMatchIn(lowerName) -> "github.svg"
         PATTERN_CLOUDFLARE.containsMatchIn(lowerName) -> "cloudflare-color.svg"
@@ -49,6 +50,7 @@ fun computeAIIconByName(name: String): String? {
         PATTERN_TAVERN.containsMatchIn(lowerName) -> "tavern.png"
         PATTERN_CEREBRAS.containsMatchIn(lowerName) -> "cerebras-color.svg"
         PATTERN_NVIDIA.containsMatchIn(lowerName) -> "nvidia-color.svg"
+        PATTERN_SENSENOVA.containsMatchIn(lowerName) -> "sensenova-color.svg"
         PATTERN_PPIO.containsMatchIn(lowerName) -> "ppio-color.svg"
         PATTERN_VERCEL.containsMatchIn(lowerName) -> "vercel.svg"
         PATTERN_GROQ.containsMatchIn(lowerName) -> "groq.svg"
@@ -106,6 +108,7 @@ private val PATTERN_ALIYUN = Regex("aliyun|阿里云|百炼")
 private val PATTERN_SILLICON_CLOUD = Regex("silicon|硅基")
 private val PATTERN_AIHUBMIX = Regex("aihubmix")
 private val PATTERN_NAAPI = Regex("naapi|钠api|鈉api")
+private val PATTERN_STA1N = Regex("sta1n")
 private val PATTERN_OLLAMA = Regex("ollama")
 private val PATTERN_GITHUB = Regex("github")
 private val PATTERN_CLOUDFLARE = Regex("cloudflare")
@@ -120,7 +123,8 @@ private val PATTERN_INTERN = Regex("intern|书生")
 private val PATTERN_COHERE = Regex("cohere|command-.+")
 private val PATTERN_TAVERN = Regex("tavern")
 private val PATTERN_CEREBRAS = Regex("cerebras")
-private val PATTERN_NVIDIA = Regex("nvidia")
+private val PATTERN_NVIDIA = Regex("nvidia|nemotron|英伟达")
+private val PATTERN_SENSENOVA = Regex("sensenova|sensetime|sensechat|商汤|日日新")
 private val PATTERN_PPIO = Regex("ppio|派欧")
 private val PATTERN_VERCEL = Regex("vercel")
 private val PATTERN_GROQ = Regex("groq")

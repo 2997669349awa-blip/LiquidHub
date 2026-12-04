@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.datastore.AUTO_COMPRESS_THRESHOLD_RANGE
 import me.rerere.rikkahub.data.datastore.BackgroundEffectType
+import me.rerere.rikkahub.data.datastore.ChatScrollMode
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.CardGroup
@@ -96,6 +98,40 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
             item {
                 CardGroup {
                     switchItem(
+                        checked = settings.enableAutoCompress,
+                        onCheckedChange = {
+                            vm.updateSettings { latest -> latest.copy(enableAutoCompress = it) }
+                        },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_auto_compress_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_auto_compress_title)) },
+                    )
+                    if (settings.enableAutoCompress) {
+                        formItem(
+                            headlineContent = { Text(stringResource(R.string.setting_display_page_auto_compress_threshold_title)) },
+                            supportingContent = { Text(stringResource(R.string.setting_display_page_auto_compress_threshold_desc)) },
+                            trailingContent = {
+                                CardGroupValue("${(settings.autoCompressThreshold * 100).roundToInt()}%")
+                            },
+                        ) {
+                            Slider(
+                                value = settings.autoCompressThreshold,
+                                onValueChange = {
+                                    // 按 5% 取整，避免浮点误差存成 0.79999995 之类的值
+                                    val value = (it * 20).roundToInt() / 20f
+                                    vm.updateSettings { latest -> latest.copy(autoCompressThreshold = value) }
+                                },
+                                valueRange = AUTO_COMPRESS_THRESHOLD_RANGE,
+                                steps = 8,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                CardGroup {
+                    switchItem(
                         checked = displaySetting.showMessageJumper,
                         onCheckedChange = { updateDisplaySetting(displaySetting.copy(showMessageJumper = it)) },
                         supportingContent = { Text(stringResource(R.string.setting_display_page_show_message_jumper_desc)) },
@@ -109,12 +145,24 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             headlineContent = { Text(stringResource(R.string.setting_display_page_message_jumper_position_title)) },
                         )
                     }
-                    switchItem(
-                        checked = displaySetting.enableAutoScroll,
-                        onCheckedChange = { updateDisplaySetting(displaySetting.copy(enableAutoScroll = it)) },
-                        supportingContent = { Text(stringResource(R.string.setting_display_page_enable_auto_scroll_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_display_page_enable_auto_scroll_title)) },
-                    )
+                    formItem(
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_chat_scroll_mode_title)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_chat_scroll_mode_desc)) },
+                    ) {
+                        ConnectedChoiceButtons(
+                            options = ChatScrollMode.entries,
+                            selected = displaySetting.chatScrollMode,
+                            onSelect = { updateDisplaySetting(displaySetting.copy(chatScrollMode = it)) },
+                        ) { mode, selected ->
+                            ConnectedChoiceLabel(
+                                text = when (mode) {
+                                    ChatScrollMode.PIN_MESSAGE -> stringResource(R.string.setting_display_page_chat_scroll_mode_pin)
+                                    ChatScrollMode.FOLLOW_REPLY -> stringResource(R.string.setting_display_page_chat_scroll_mode_follow)
+                                },
+                                selected = selected,
+                            )
+                        }
+                    }
                 }
             }
 

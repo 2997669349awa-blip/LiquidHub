@@ -58,6 +58,9 @@ data class Settings(
     val translateTargetLanguage: String = "zh-CN",
     val enableSuggestion: Boolean = true,
     val suggestionPrompt: String = DEFAULT_SUGGESTION_PROMPT,
+    // 回复结束后上下文占用达到聊天模型上下文窗口的 autoCompressThreshold 时自动压缩历史
+    val enableAutoCompress: Boolean = true,
+    val autoCompressThreshold: Float = 0.8f,
     val ocrModelId: Uuid = Uuid.random(),
     val ocrPrompt: String = DEFAULT_OCR_PROMPT,
     val assistantId: Uuid = DEFAULT_ASSISTANT_ID,
@@ -123,6 +126,18 @@ enum class ChatFontFamily {
     CUSTOM,
 }
 
+// 发送消息后聊天列表怎么滚
+@Serializable
+enum class ChatScrollMode {
+    // 用户消息停在顶部，回复在下方展开
+    @SerialName("pin_message")
+    PIN_MESSAGE,
+
+    // 滚到底部并跟随回复输出
+    @SerialName("follow_reply")
+    FOLLOW_REPLY,
+}
+
 @Serializable
 enum class ConversationSortOrder {
     @SerialName("update_time")
@@ -138,6 +153,7 @@ data class DisplaySetting(
     val userNickname: String = "",
     val showUserAvatar: Boolean = true,
     val showAssistantBubble: Boolean = false,
+    val splitAssistantBubbleByParagraph: Boolean = false,
     val bubbleOpacity: Float = 1.0f,
     val showModelIcon: Boolean = true,
     val showModelName: Boolean = true,
@@ -164,7 +180,7 @@ data class DisplaySetting(
     val pasteLongTextAsFile: Boolean = false,
     val pasteLongTextThreshold: Int = 1000,
     val sendOnEnter: Boolean = false,
-    val enableAutoScroll: Boolean = true,
+    val chatScrollMode: ChatScrollMode = ChatScrollMode.FOLLOW_REPLY,
     val enableLatexRendering: Boolean = true,
     val enableQuoteHighlight: Boolean = false,
     val enableBlurEffect: Boolean = false,

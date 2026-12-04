@@ -13,6 +13,8 @@ import me.rerere.ai.ui.UIMessagePart
 import me.rerere.ai.ui.toMetadata
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
+import me.rerere.rikkahub.service.BackgroundShellManager
+import me.rerere.rikkahub.service.BackgroundShellTask
 import me.rerere.rikkahub.utils.generateUnifiedDiff
 import me.rerere.workspace.WorkspaceCapabilities
 import me.rerere.workspace.WorkspaceFileEntry
@@ -20,6 +22,7 @@ import me.rerere.workspace.WorkspaceLayout
 import me.rerere.workspace.WorkspaceManager
 import org.koin.java.KoinJavaComponent.getKoin
 import java.io.ByteArrayOutputStream
+import kotlin.uuid.Uuid
 
 private const val SHELL_TIMEOUT_MAX_SECONDS = 600L
 private const val MAX_READ_FILE_BYTES = 8L * 1024 * 1024
@@ -42,6 +45,8 @@ suspend fun createWorkspaceTools(
     workspaceId: String?,
     workspaceRepository: WorkspaceRepository,
     cwd: String? = null,
+    conversationId: Uuid? = null,
+    backgroundShellManager: BackgroundShellManager? = null,
 ): List<Tool> {
     if (workspaceId.isNullOrBlank()) return emptyList()
     val layout = workspaceRepository.layout(workspaceId) ?: return emptyList()
@@ -50,6 +55,10 @@ suspend fun createWorkspaceTools(
     fun needsApproval(name: String) = resolveWorkspaceToolApproval(name, approvalOverrides)
 
     val shellCwd = cwd?.let(layout::relativeToWorkspace)
+    // 后台命令按会话归属, 没有会话时不提供
+    val background = backgroundShellManager
+        ?.takeIf { workspace.capabilities().backgroundShell }
+        ?.let { manager -> conversationId?.let { BackgroundShell(manager, it) } }
 
     return buildList {
         add(createReadFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
@@ -57,7 +66,11 @@ suspend fun createWorkspaceTools(
             add(createWriteFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
             add(createEditFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
         }
-        add(createShellTool(workspaceId, layout, ::needsApproval, workspaceRepository, shellCwd))
+        add(createShellTool(workspaceId, layout, ::needsApproval, workspaceRepository, shellCwd, background))
+        if (background != null) {
+            add(createShellOutputTool(background))
+            add(createShellKillTool(background))
+        }
         add(createTaskTool(::needsApproval))
     }
 }
@@ -213,12 +226,15 @@ private fun createEditFileTool(
     },
 )
 
+private class BackgroundShell(val manager: BackgroundShellManager, val conversationId: Uuid)
+
 private fun createShellTool(
     workspaceId: String,
     layout: WorkspaceLayout,
     needsApproval: (String) -> Boolean,
     workspaceRepository: WorkspaceRepository,
     defaultCwd: String? = null,
+    background: BackgroundShell? = null,
 ) = Tool(
     name = "workspace_shell",
     description = buildString {
@@ -229,8 +245,12 @@ private fun createShellTool(
         if (!defaultCwd.isNullOrBlank()) {
             append("Defaults to '$defaultCwd'. ")
         }
-        append("Set background=true for long-running commands (installs, training, servers): the call returns immediately with a task ID, ")
-        append("then use workspace_task to read output or stop it. ")
+        if (background != null) {
+            append(
+                "Set run_in_background for long-running commands such as dev servers, watchers or long builds; " +
+                    "processes left running with `&` are killed when the command returns. "
+            )
+        }
         append("Requires Rootfs to be installed and ready.")
     },
     parameters = {
@@ -239,6 +259,14 @@ private fun createShellTool(
                 put("command", buildJsonObject {
                     put("type", "string")
                     put("description", "Shell command to run")
+                })
+                put("description", buildJsonObject {
+                    put("type", "string")
+                    put(
+                        "description",
+                        "Clear, concise description of what this command does in active voice, usually 5-10 words, " +
+                            "written in the user's language. It is shown to the user in place of the raw command."
+                    )
                 })
                 put("cwd", buildJsonObject {
                     put("type", "string")
@@ -255,13 +283,23 @@ private fun createShellTool(
                     put("type", "integer")
                     put(
                         "description",
-                        "Command timeout in seconds. Defaults to 30, max $SHELL_TIMEOUT_MAX_SECONDS."
+                        buildString {
+                            append("Command timeout in seconds. Defaults to 30, max $SHELL_TIMEOUT_MAX_SECONDS.")
+                            if (background != null) append(" Ignored when running in the background.")
+                        }
                     )
                 })
-                put("background", buildJsonObject {
-                    put("type", "boolean")
-                    put("description", "Run in background and return a task ID immediately. Use for installs or long tasks.")
-                })
+                if (background != null) {
+                    put("run_in_background", buildJsonObject {
+                        put("type", "boolean")
+                        put(
+                            "description",
+                            "Start the command in the background and return a task id immediately instead of waiting for it. " +
+                                "You will be notified with its exit code and the last lines of its output when it finishes, so do not poll it. " +
+                                "Use workspace_shell_output to check on it earlier and workspace_shell_kill to stop it. Defaults to false."
+                        )
+                    })
+                }
             },
             required = listOf("command"),
         )
@@ -271,89 +309,94 @@ private fun createShellTool(
         val params = it.jsonObject
         val command = params.string("command") ?: error("command is required")
         val cwd = layout.relativeToWorkspace(params.string("cwd") ?: defaultCwd.orEmpty())
-        val timeoutMillis = params.string("timeout")?.toLongOrNull()
-            ?.coerceIn(1L, SHELL_TIMEOUT_MAX_SECONDS)
-            ?.times(1_000L)
-            ?: WorkspaceManager.DEFAULT_COMMAND_TIMEOUT_MS
-        val background = (params["background"]?.jsonPrimitive?.contentOrNull)?.toBooleanStrictOrNull() ?: false
-        val koin = getKoin()
-        val taskManager = koin.get<me.rerere.rikkahub.service.BackgroundTaskManager>()
-        val workspace = workspaceRepository.getById(workspaceId)
-            ?: error("Workspace not found: $workspaceId")
-
-        val started = taskManager.start(
-            workspaceId = workspaceId,
-            workspaceRoot = workspace.root,
-            workspaceName = workspace.name,
-            command = command,
-        ) { onOutput ->
-            workspaceRepository.executeCommand(workspaceId, command, cwd, timeoutMillis, onOutput = onOutput)
-        }
-        runCatching {
-            val context = koin.get<android.content.Context>()
-            me.rerere.rikkahub.service.WorkspaceTaskService.sync(context)
-        }
-
-        if (background) {
-            listOf(
-                UIMessagePart.Text(
-                    buildJsonObject {
-                        put("taskId", started.task.id)
-                        put("status", "running")
-                        put(
-                            "message",
-                            "Task started in background. Use workspace_task(action=\"read\", taskId=\"${started.task.id}\") to check output."
-                        )
-                    }.toString()
-                )
-            )
+        val runInBackground = params.string("run_in_background")?.toBooleanStrictOrNull() ?: false
+        val output = if (runInBackground && background != null) {
+            background.manager.start(background.conversationId, workspaceId, command, cwd).toJson()
         } else {
-            val startAt = System.currentTimeMillis()
-            try {
-                when (val outcome = started.result.await()) {
-                    is me.rerere.rikkahub.service.TaskOutcome.Completed -> {
-                        val result = outcome.result
-                        listOf(
-                            UIMessagePart.Text(
-                                buildJsonObject {
-                                    put("exitCode", result.exitCode)
-                                    put("stdout", result.stdout)
-                                    put("stderr", result.stderr)
-                                    put("timedOut", result.timedOut)
-                                    if (result.truncated) put("truncated", true)
-                                    put("taskId", started.task.id)
-                                    if (System.currentTimeMillis() - startAt >= 60_000) {
-                                        put(
-                                            "hint",
-                                            "This command took over 60s. For long commands next time set background=true, " +
-                                                "or the user can run //bg ${started.task.id} to detach it."
-                                        )
-                                    }
-                                }.toString()
-                            )
-                        )
-                    }
-
-                    me.rerere.rikkahub.service.TaskOutcome.Detached -> listOf(
-                        UIMessagePart.Text(
-                            buildJsonObject {
-                                put("taskId", started.task.id)
-                                put("status", "detached")
-                                put(
-                                    "message",
-                                    "The user moved this command to the background. Use workspace_task(action=\"read\", taskId=\"${started.task.id}\") for output."
-                                )
-                            }.toString()
-                        )
-                    )
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                if (!taskManager.isDetached(started.task.id)) taskManager.kill(started.task.id)
-                throw e
+            val timeoutMillis = params.string("timeout")?.toLongOrNull()
+                ?.coerceIn(1L, SHELL_TIMEOUT_MAX_SECONDS)
+                ?.times(1_000L)
+                ?: WorkspaceManager.DEFAULT_COMMAND_TIMEOUT_MS
+            val result = workspaceRepository.executeCommand(workspaceId, command, cwd, timeoutMillis)
+            buildJsonObject {
+                put("exitCode", result.exitCode)
+                put("stdout", result.stdout)
+                put("stderr", result.stderr)
+                put("timedOut", result.timedOut)
+                if (result.truncated) put("truncated", true)
             }
         }
+        listOf(UIMessagePart.Text(output.toString()))
     },
 )
+
+private fun createShellOutputTool(background: BackgroundShell) = Tool(
+    name = "workspace_shell_output",
+    description = """
+        Read the output of a background command started by workspace_shell with run_in_background.
+        Returns the combined stdout and stderr produced since the previous read, the command status,
+        and the exit code once it has finished. You are notified automatically when a background command
+        finishes, so only use this when you need its output before then, such as checking that a server started.
+    """.trimIndent().replace("\n", " "),
+    parameters = {
+        InputSchema.Obj(
+            properties = buildJsonObject {
+                put("task_id", buildJsonObject {
+                    put("type", "string")
+                    put("description", "Task id returned by workspace_shell")
+                })
+                put("wait", buildJsonObject {
+                    put("type", "integer")
+                    put(
+                        "description",
+                        "Seconds to wait for the command to finish before returning. Defaults to 0 (return immediately), max $SHELL_TIMEOUT_MAX_SECONDS."
+                    )
+                })
+            },
+            required = listOf("task_id"),
+        )
+    },
+    execute = {
+        val params = it.jsonObject
+        val taskId = params.string("task_id") ?: error("task_id is required")
+        val waitMillis = (params.string("wait")?.toLongOrNull() ?: 0L)
+            .coerceIn(0L, SHELL_TIMEOUT_MAX_SECONDS) * 1_000L
+        val result = background.manager.readOutput(background.conversationId, taskId, waitMillis)
+        listOf(
+            UIMessagePart.Text(
+                result.task.toJson {
+                    put("output", result.output)
+                    if (result.skippedBytes > 0) {
+                        put("skippedBytes", result.skippedBytes)
+                        put("note", "Earlier output was omitted. The full log is at ${result.task.logPath}.")
+                    }
+                }.toString()
+            )
+        )
+    },
+)
+
+private fun createShellKillTool(background: BackgroundShell) = Tool(
+    name = "workspace_shell_kill",
+    description = "Stop a background command started by workspace_shell with run_in_background, together with every process it started.",
+    parameters = {
+        InputSchema.Obj(
+            properties = buildJsonObject {
+                put("task_id", buildJsonObject {
+                    put("type", "string")
+                    put("description", "Task id returned by workspace_shell")
+                })
+            },
+            required = listOf("task_id"),
+        )
+    },
+    execute = {
+        val taskId = it.jsonObject.string("task_id") ?: error("task_id is required")
+        val task = background.manager.kill(background.conversationId, taskId)
+        listOf(UIMessagePart.Text(task.toJson().toString()))
+    },
+)
+
 
 private fun createTaskTool(needsApproval: (String) -> Boolean) = Tool(
     name = "workspace_task",
@@ -441,6 +484,14 @@ private fun createTaskTool(needsApproval: (String) -> Boolean) = Tool(
         }
     },
 )
+
+private fun BackgroundShellTask.toJson(extra: JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {
+    put("taskId", id)
+    put("status", status.name.lowercase())
+    exitCode?.let { put("exitCode", it) }
+    put("logPath", logPath)
+    extra()
+}
 
 private fun kotlinx.serialization.json.JsonObject.string(name: String): String? =
     this[name]?.jsonPrimitive?.contentOrNull

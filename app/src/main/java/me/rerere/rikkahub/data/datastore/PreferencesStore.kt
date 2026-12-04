@@ -131,6 +131,10 @@ class SettingsStore internal constructor(
         val OCR_MODEL = stringPreferencesKey("ocr_model")
         val OCR_PROMPT = stringPreferencesKey("ocr_prompt")
 
+        // 自动压缩
+        val ENABLE_AUTO_COMPRESS = booleanPreferencesKey("enable_auto_compress")
+        val AUTO_COMPRESS_THRESHOLD = floatPreferencesKey("auto_compress_threshold")
+
         // 提供商
         val PROVIDERS = stringPreferencesKey("providers")
 
@@ -291,6 +295,26 @@ class SettingsStore internal constructor(
                 }
             }
         }
+    }
+
+    /**
+     * 盘上占用不小于 [minChars] 个字符的字段：key 名和字符数，从大到小。
+     *
+     * 只看盘上的原始字符串长度，不做解码，给安全模式找出撑爆内存的数据用。
+     */
+    fun largeStoredFieldsFlow(minChars: Int): Flow<List<Pair<String, Int>>> = preferencesFlow
+        .map { preferences ->
+            SETTINGS_FIELDS
+                .mapNotNull { field -> (preferences[field.key] as? String)?.let { field.key.name to it.length } }
+                .filter { (_, chars) -> chars >= minChars }
+                .sortedByDescending { (_, chars) -> chars }
+        }
+        .distinctUntilChanged()
+
+    /** 把 [keyName] 对应的字段恢复成默认值，返回时已经落盘。认不出的 key 不做任何事。 */
+    suspend fun resetStoredField(keyName: String) {
+        val field = SETTINGS_FIELDS.find { it.key.name == keyName } ?: return
+        update { field.reset(it) }
     }
 
     // 只原子地修改单个 key，不经过 Settings
