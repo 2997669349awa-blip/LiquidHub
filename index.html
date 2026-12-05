@@ -2,540 +2,395 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LiquidHub · 下载</title>
-<meta name="description" content="LiquidHub —— 液态玻璃风格的 Android LLM 客户端，支持多服务商、工作区、知识库与手机控制。" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>LiquidHub · 会真正替你干活的 Android AI 助手</title>
+<meta name="description" content="LiquidHub — 液态玻璃风格的 Android LLM 客户端。手机控制灵动岛、工作区免审批、远程桌面、对话框命令。基于 RikkaHub 二次开发，AGPL-3.0。" />
+<meta name="theme-color" content="#05060e" />
 <style>
-  :root {
-    --violet: #7c5cff;
-    --cyan: #35d6f0;
-    --pink: #ff6bd6;
-    --deep: #05060e;
-    --text: #ecedf6;
-    --muted: #9aa3c4;
-    --glass: rgba(255, 255, 255, 0.08);
-    --glass-strong: rgba(255, 255, 255, 0.14);
-    --stroke: rgba(255, 255, 255, 0.22);
-    --ok: #4ade80;
+  :root{
+    --bg:#05060e; --bg2:#0a0b18; --ink:#eef0fb; --muted:#9aa3c4;
+    --violet:#7c5cff; --cyan:#35d6f0; --pink:#ff6bd6; --green:#4ade80;
+    --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.10);
+    --stroke:rgba(255,255,255,.12); --stroke2:rgba(255,255,255,.22);
+    --r:22px; --max:1120px;
   }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.65;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .glow{position:fixed;border-radius:50%;filter:blur(120px);opacity:.4;pointer-events:none;z-index:0}
+  .g1{width:640px;height:640px;background:var(--violet);top:-260px;left:-200px}
+  .g2{width:560px;height:560px;background:var(--cyan);top:120px;right:-240px;opacity:.22}
+  .g3{width:720px;height:720px;background:var(--pink);top:1400px;left:-320px;opacity:.14}
+  .wrap{position:relative;z-index:1;max-width:var(--max);margin:0 auto;padding:0 22px}
 
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    background:rgba(5,6,14,.62);border-bottom:1px solid var(--stroke)}
+  nav .wrap{height:64px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:.3px}
+  .brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 4px 18px rgba(124,92,255,.4)}
+  .navlinks{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .navlinks a:hover{color:#fff}
+  .navlinks .cta{color:#fff;border:1px solid var(--stroke2);padding:8px 16px;border-radius:999px;
+    background:var(--glass);transition:.2s}
+  .navlinks .cta:hover{background:var(--glass2);border-color:var(--violet)}
+  @media(max-width:760px){.navlinks a:not(.cta){display:none}}
 
-  body {
-    margin: 0;
-    background: var(--deep);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
+  /* hero */
+  header{padding:80px 0 44px;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  @media(max-width:900px){header{grid-template-columns:1fr;gap:36px;padding-top:56px}}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#c9cff0;
+    background:var(--glass);border:1px solid var(--stroke);padding:7px 14px;border-radius:999px}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  h1{font-size:clamp(44px,7vw,76px);line-height:1.05;margin:22px 0 16px;letter-spacing:-2px;font-weight:800}
+  h1 .grad{background:linear-gradient(100deg,var(--violet),var(--cyan) 55%,var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:17px;color:var(--muted);max-width:540px;margin:0 0 28px}
+  .lead b{color:#dfe3fa;font-weight:600}
+  .actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:14px;font-weight:700;font-size:15px;
+    transition:transform .18s,box-shadow .18s,background .18s;cursor:pointer;border:1px solid transparent}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn.primary{background:linear-gradient(105deg,var(--violet),#9a6bff);color:#fff;
+    box-shadow:0 12px 34px rgba(124,92,255,.42)}
+  .btn.primary:hover{box-shadow:0 16px 44px rgba(124,92,255,.6)}
+  .btn.ghost{background:var(--glass);border-color:var(--stroke2);color:#eef0fb}
+  .btn.ghost:hover{background:var(--glass2)}
+  .btn svg{width:18px;height:18px;flex:none}
+  .version-line{margin-top:16px;font-size:12.5px;color:#6f7899;display:flex;gap:16px;flex-wrap:wrap}
+  .version-line span{display:inline-flex;align-items:center;gap:6px}
 
-  /* 静态多层渐变背景：不使用 filter: blur，避免低端机 GPU 持续合成卡顿 */
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(42% 34% at 22% 16%, rgba(124, 92, 255, 0.42), transparent 72%),
-      radial-gradient(38% 32% at 80% 20%, rgba(53, 214, 240, 0.30), transparent 72%),
-      radial-gradient(34% 30% at 64% 82%, rgba(255, 107, 214, 0.24), transparent 74%),
-      radial-gradient(46% 40% at 10% 86%, rgba(76, 125, 255, 0.22), transparent 74%),
-      linear-gradient(180deg, #05060e 0%, #0a0e22 55%, #04050c 100%);
-    pointer-events: none;
-  }
+  /* phone mockup */
+  .stage{position:relative;display:flex;justify-content:center}
+  .phone{width:272px;height:552px;border-radius:42px;padding:8px;
+    background:linear-gradient(160deg,#2a2c40,#0e0f1c);border:1px solid var(--stroke2);
+    box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.15)}
+  .phone-in{width:100%;height:100%;border-radius:35px;background:linear-gradient(180deg,#12142a,#080913);
+    overflow:hidden;position:relative;padding:14px}
+  .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:86px;height:22px;
+    background:#000;border-radius:999px;z-index:3}
+  .island{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:4;
+    background:#000;color:#fff;border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;
+    font-size:11.5px;box-shadow:0 6px 22px rgba(124,92,255,.35);cursor:pointer;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.12);transition:.3s}
+  .island .pulse{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+    animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .island-panel{position:absolute;top:44px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:5;
+    width:236px;background:rgba(14,15,30,.94);border:1px solid var(--stroke2);border-radius:20px;
+    padding:12px;opacity:0;pointer-events:none;transition:.28s;backdrop-filter:blur(18px)}
+  .island-panel.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .ip-title{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .ip-msg{font-size:12px;line-height:1.55;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:12px;padding:9px 10px;margin-bottom:7px}
+  .ip-msg .tag{color:var(--cyan);font-size:10px;display:block;margin-bottom:3px}
+  .ip-btns{display:flex;gap:8px;margin-top:10px}
+  .ip-btns button{flex:1;font-size:11px;padding:7px;border-radius:9px;border:1px solid var(--stroke2);
+    background:var(--glass);color:#fff;cursor:pointer}
+  .ip-btns button.stop{background:rgba(255,107,214,.18);border-color:rgba(255,107,214,.45)}
+  .chat-fake{margin-top:96px;display:flex;flex-direction:column;gap:10px}
+  .bub{font-size:11.5px;padding:10px 12px;border-radius:14px;max-width:88%;line-height:1.5}
+  .bub.a{align-self:flex-end;background:linear-gradient(120deg,#5b43c9,#7c5cff);color:#fff;
+    border-bottom-right-radius:4px}
+  .bub.b{align-self:flex-start;background:var(--glass);border:1px solid var(--stroke);border-bottom-left-radius:4px}
+  .hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10px;color:#5c6487}
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 22px 80px; }
+  /* sections */
+  section{padding:72px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);font-weight:700}
+  h2{font-size:clamp(28px,4.4vw,42px);margin:12px 0 12px;letter-spacing:-1px;font-weight:800}
+  .sec-head p{color:var(--muted);font-size:15px;margin:0}
 
-  nav {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 12px 18px; border-radius: 22px;
-    background: rgba(12, 16, 34, 0.82); border: 1px solid var(--stroke);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    position: sticky; top: 16px; z-index: 10;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.2px; }
-  .logo {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--violet), var(--cyan));
-    box-shadow: 0 0 24px rgba(124, 92, 255, 0.6);
-    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px;
-  }
-  .nav-links { display: flex; gap: 8px; }
-  .nav-links a {
-    color: var(--text); text-decoration: none; font-size: 13px;
-    padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; transition: 0.2s;
-  }
-  .nav-links a:hover { background: var(--glass); border-color: var(--stroke); }
+  /* bento */
+  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:820px){.bento{grid-template-columns:1fr}}
+  .card{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);padding:26px;
+    position:relative;overflow:hidden;transition:.25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--stroke2);background:var(--glass2)}
+  .card.wide{grid-column:span 2}
+  @media(max-width:820px){.card.wide{grid-column:span 1}}
+  .card .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;
+    font-size:21px;background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(53,214,240,.16));
+    border:1px solid var(--stroke)}
+  .card h3{font-size:19px;margin:0 0 8px;font-weight:700}
+  .card p{color:var(--muted);font-size:14px;margin:0}
+  .card .mini{position:absolute;right:20px;top:20px;font-size:11px;color:#c3a8ff;
+    background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);padding:4px 10px;border-radius:999px}
+  .island-demo{margin-top:18px;background:#0b0c17;border:1px solid var(--stroke);border-radius:16px;padding:16px}
+  .id-cap{display:inline-flex;align-items:center;gap:8px;background:#000;border:1px solid var(--stroke2);
+    color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .id-detail{margin-top:12px;font-size:12.5px;color:var(--muted);max-height:0;overflow:hidden;
+    opacity:0;transition:.3s}
+  .id-detail.show{max-height:200px;opacity:1}
+  .id-detail .row{padding:7px 10px;background:var(--glass);border-radius:9px;margin-bottom:6px}
 
-  header.hero { text-align: center; padding: 64px 0 24px; }
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:720px){.gallery{grid-template-columns:1fr}}
+  .shot{border:1px solid var(--stroke);border-radius:var(--r);overflow:hidden;background:var(--glass)}
+  .shot img{width:100%;height:auto;transition:transform .4s}
+  .shot:hover img{transform:scale(1.02)}
+  .shot figcaption{padding:12px 16px;font-size:13px;color:var(--muted)}
 
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 12px; color: var(--muted);
-    padding: 7px 14px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07); border: 1px solid var(--stroke);
-  }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  /* download */
+  .dl-wrap{background:linear-gradient(180deg,rgba(124,92,255,.08),transparent);border:1px solid var(--stroke);
+    border-radius:28px;padding:36px}
+  @media(max-width:640px){.dl-wrap{padding:22px}}
+  .dl-head{text-align:center;margin-bottom:28px}
+  .ver{display:inline-flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+  .ver b{color:#fff;font-size:15px}
+  .dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:760px){.dl-grid{grid-template-columns:1fr}}
+  .dl-item{background:var(--glass);border:1px solid var(--stroke);border-radius:18px;padding:20px;text-align:center}
+  .dl-item.rec{border-color:rgba(124,92,255,.5);background:linear-gradient(160deg,rgba(124,92,255,.14),var(--glass))}
+  .dl-item .tag{font-size:10px;color:#cbb6ff;background:rgba(124,92,255,.18);
+    border-radius:999px;padding:3px 9px;display:inline-block;margin-bottom:8px}
+  .dl-item h4{margin:0 0 4px;font-size:16px}
+  .dl-item .sz{font-size:12px;color:var(--muted);margin-bottom:16px}
+  .dl-item .btn{padding:11px 14px;width:100%;justify-content:center;font-size:14px}
+  .dl-note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:20px;line-height:1.8}
+  .dl-note a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
 
-  h1 {
-    font-size: clamp(40px, 8vw, 76px); margin: 22px 0 14px; line-height: 1.02; letter-spacing: -1.5px;
-    background: linear-gradient(120deg, #ffffff 0%, #c9d3ff 40%, var(--cyan) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .subtitle { max-width: 640px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.8; }
+  /* faq + steps */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  details{background:var(--glass);border:1px solid var(--stroke);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";color:var(--cyan);font-size:18px}
+  details[open] summary:after{content:"−"}
+  details p{color:var(--muted);font-size:13.5px;margin:12px 0 2px}
+  .steps{counter-reset:s}
+  .step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--stroke)}
+  .step .n{counter-increment:s;flex:none;width:30px;height:30px;border-radius:50%;
+    background:rgba(124,92,255,.2);border:1px solid rgba(124,92,255,.4);display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:#cbb6ff}
+  .step .n:before{content:counter(s)}
+  .step div{font-size:14px}
+  .step div b{color:#fff}
+  .step div span{color:var(--muted);font-size:13px;display:block;margin-top:2px}
 
-  .download-area {
-    margin: 36px auto 0; max-width: 900px; padding: 26px;
-    border-radius: 28px; background: rgba(18, 22, 44, 0.72);
-    border: 1px solid var(--stroke);
-    text-align: left;
-  }
-
-  .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .channel {
-    padding: 20px; border-radius: 22px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--stroke);
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .channel.preview { opacity: 0.92; }
-  .channel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .channel-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-  .tag {
-    font-size: 11px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px;
-    background: rgba(53, 214, 240, 0.18); color: #bdf2ff; border: 1px solid rgba(53, 214, 240, 0.45);
-  }
-  .tag.preview-tag {
-    background: rgba(255, 107, 214, 0.16); color: #ffc4ee; border-color: rgba(255, 107, 214, 0.45);
-  }
-  .channel-version { font-size: 13px; color: var(--muted); }
-  .channel-version b { color: var(--text); font-size: 15px; }
-  .channel-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); font-size: 12.5px; }
-  .channel-meta b { color: var(--text); font-weight: 600; }
-
-  .btn-download {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; padding: 14px 18px; border-radius: 15px; font-size: 15px; font-weight: 700;
-    color: #fff; text-decoration: none; cursor: pointer;
-    background: linear-gradient(135deg, var(--violet), var(--cyan));
-    box-shadow: 0 6px 16px rgba(124, 92, 255, 0.28);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-  }
-  .btn-download:hover { transform: translateY(-2px); filter: brightness(1.05); }
-  .btn-download:active { transform: translateY(0) scale(0.99); }
-  .btn-download svg { width: 18px; height: 18px; }
-
-  .btn-download.disabled {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--muted);
-    box-shadow: none;
-    border: 1px dashed var(--stroke);
-    cursor: not-allowed;
-    pointer-events: none;
-  }
-
-  .channel-note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0; }
-  .channel-note b { color: var(--text); }
-
-  .other-platforms { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .platform {
-    padding: 9px 14px; border-radius: 999px; font-size: 12.5px;
-    background: var(--glass); border: 1px solid var(--stroke); color: var(--muted);
-  }
-  .platform small { color: var(--muted); opacity: 0.8; }
-
-  .notice {
-    margin-top: 18px; padding: 14px 16px; border-radius: 16px;
-    background: rgba(53, 214, 240, 0.08); border: 1px solid rgba(53, 214, 240, 0.25);
-    color: #cfe9ff; font-size: 12.5px; line-height: 1.7;
-  }
-
-  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; content-visibility: auto; contain-intrinsic-size: 480px; }
-  .card {
-    padding: 22px; border-radius: 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--stroke);
-    content-visibility: auto; contain-intrinsic-size: 180px;
-  }
-  .card h3 { margin: 12px 0 8px; font-size: 16px; }
-  .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
-  .card .icon {
-    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
-    background: linear-gradient(135deg, rgba(124, 92, 255, 0.35), rgba(53, 214, 240, 0.28));
-    border: 1px solid var(--stroke);
-  }
-
-  section.block { margin-top: 64px; content-visibility: auto; contain-intrinsic-size: 320px; }
-  .block h2 { font-size: 24px; margin: 0 0 18px; }
-  .changelog {
-    padding: 22px; border-radius: 22px; background: var(--glass); border: 1px solid var(--stroke);
-    white-space: pre-wrap; color: var(--muted); font-size: 13.5px; line-height: 1.8;
-  }
-  .changelog strong { color: var(--text); }
-
-  ol.step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  ol.step-list li {
-    display: flex; gap: 16px; align-items: flex-start;
-    padding: 18px 20px; border-radius: 20px;
-    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--stroke);
-  }
-  .step-num {
-    flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 13px; font-weight: 700;
-    background: linear-gradient(135deg, var(--violet), var(--cyan)); color: #fff;
-  }
-  ol.step-list p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
-  ol.step-list strong { color: var(--text); font-size: 14.5px; }
-
-  footer {
-    margin-top: 80px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--muted); font-size: 12.5px; line-height: 1.8;
-    display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between;
-  }
-  footer a { color: var(--cyan); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-
-  .files { display: grid; gap: 8px; margin-top: 4px; }
-  .file-row {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    padding: 10px 12px; border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
-    font-size: 12.5px;
-  }
-  .file-name { color: var(--text); font-weight: 600; }
-  .file-size { color: var(--muted); }
-  .file-links { display: flex; gap: 6px; margin-left: auto; }
-  .mini {
-    padding: 5px 10px; border-radius: 999px; font-size: 12px; text-decoration: none;
-    color: var(--text); background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--stroke);
-  }
-  .mini:hover { background: rgba(255, 255, 255, 0.16); }
-  .mini.primary { background: rgba(53, 214, 240, 0.18); border-color: rgba(53, 214, 240, 0.45); }
-  .sha {
-    width: 100%; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 10.5px; word-break: break-all; opacity: 0.8;
-  }
-  .faq { display: grid; gap: 10px; }
-  .faq li { color: var(--muted); font-size: 13px; line-height: 1.8; }
-  .faq b { color: var(--text); }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-  }
-
-  @media (max-width: 820px) {
-    .channels { grid-template-columns: 1fr; }
-    .features { grid-template-columns: 1fr; }
-    .nav-links { display: none; }
-    .download-area { padding: 20px; }
-  }
+  footer{border-top:1px solid var(--stroke);padding:34px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+  footer a:hover{color:#fff}
+  .fdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--muted);margin:0 8px;vertical-align:middle}
 </style>
 </head>
 <body>
-  <div class="backdrop"></div>
+<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
 
-  <div class="wrap">
-    <nav>
-      <div class="brand"><span class="logo">L</span> LiquidHub</div>
-      <div class="nav-links">
-        <a href="#features">特性</a>
-        <a href="#download">下载</a>
-        <a href="#changelog">更新日志</a>
-        <a href="https://github.com/2997669349awa-blip/LiquidHub" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </nav>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="icon.png" alt="LiquidHub" /> LiquidHub</a>
+  <div class="navlinks">
+    <a href="#features">特性</a>
+    <a href="#showcase">预览</a>
+    <a href="#download">下载</a>
+    <a href="#faq">常见问题</a>
+    <a href="https://github.com/2997669349awa-blip/LiquidHub" target="_blank" rel="noopener">GitHub</a>
+    <a class="cta" href="#download">立即下载</a>
+  </div>
+</div></nav>
 
-    <header class="hero">
-      <span class="pill"><span class="dot"></span> Android · 正式版与预览版双通道</span>
-      <h1>LiquidHub</h1>
-      <p class="subtitle">
-        液态玻璃风格的 Android LLM 客户端，基于 RikkaHub 二次开发。
-        多服务商、工作区、本地知识库、屏幕理解与主动任务，让 AI 真正在设备上干活。
-      </p>
-
-      <div class="download-area" id="download">
-        <div class="channels">
-          <div class="channel">
-            <div class="channel-head">
-              <div class="channel-title">正式版 <span class="tag">稳定</span></div>
-            </div>
-            <div class="channel-version">版本 <b id="stableVersion">加载中…</b></div>
-            <div class="channel-meta">
-              <span>大小 <b id="stableSize">—</b></span>
-              <span>架构 <b>arm64-v8a / x86_64 / 通用</b></span>
-              <span>系统 <b>Android 8.0+</b></span>
-            </div>
-            <a class="btn-download" id="stableLink" href="liquidhub-universal-release.apk" download>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v12" /><path d="M7 10l5 5 5-5" /><path d="M5 21h14" />
-              </svg>
-              下载正式版 APK
-            </a>
-            <div class="files" id="stableFiles"></div>
-            <p class="channel-note">稳定优先，应用内更新会优先检查正式版。若提示「安装包已损坏」，请核对下方 SHA-256 或换一个下载源。</p>
-          </div>
-
-          <div class="channel preview">
-            <div class="channel-head">
-              <div class="channel-title">预览版 <span class="tag preview-tag">抢先</span></div>
-            </div>
-            <div class="channel-version">版本 <b id="previewVersion">加载中…</b></div>
-            <div class="channel-meta" id="previewMeta">
-              <span>大小 <b id="previewSize">—</b></span>
-              <span>系统 <b>Android 8.0+</b></span>
-            </div>
-            <a class="btn-download disabled" id="previewLink" href="#" aria-disabled="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v12" /><path d="M7 10l5 5 5-5" /><path d="M5 21h14" />
-              </svg>
-              当前暂无预览版
-            </a>
-            <div class="files" id="previewFiles"></div>
-            <p class="channel-note" id="previewNote">预览版包含尚未发布的改动，稳定性有限，包名带 debug 后缀，可与正式版共存。</p>
-          </div>
-        </div>
-
-        <div class="other-platforms">
-          <div class="platform" title="暂未支持"> iOS <small>即将推出</small></div>
-          <div class="platform" title="暂未支持"> Windows / macOS <small>即将推出</small></div>
-        </div>
-
-        <div class="notice" id="platformNotice">
-          提示：首次安装需在系统设置中允许「安装未知来源应用」。下载目前仅提供 Android 版。
-        </div>
-      </div>
-    </header>
-
-    <section class="features" id="features">
-      <div class="card">
-        <div class="icon">L</div>
-        <h3>液态玻璃界面</h3>
-        <p>Haze 背景模糊叠加多层渐变与边缘高光，支持毛玻璃与光学折射两种效果。</p>
-      </div>
-      <div class="card">
-        <div class="icon">M</div>
-        <h3>多服务商</h3>
-        <p>OpenAI 兼容、Anthropic、Google，以及 ChatGPT / Grok 账号登录与余额查询。</p>
-      </div>
-      <div class="card">
-        <div class="icon">W</div>
-        <h3>工作区</h3>
-        <p>本地 Linux 沙盒，环境模板一键装好 Python / Node.js，长任务可转后台并在通知栏看进度。</p>
-      </div>
-      <div class="card">
-        <div class="icon">K</div>
-        <h3>本地知识库</h3>
-        <p>索引上传文档与工作区文件，AI 可离线检索「问我的文件」，中文分词开箱可用。</p>
-      </div>
-      <div class="card">
-        <div class="icon">S</div>
-        <h3>屏幕理解</h3>
-        <p>快捷磁贴「问屏幕」随时分析当前界面；读取最近通知并总结待办、给出回复建议。</p>
-      </div>
-      <div class="card">
-        <div class="icon">P</div>
-        <h3>主动任务</h3>
-        <p>按时间、充电或低电量自动触发提示词，AI 在新会话里主动干活。</p>
-      </div>
-      <div class="card">
-        <div class="icon">T</div>
-        <h3>工具与 MCP</h3>
-        <p>对话命令、Agent 技能、MCP 服务器与联网搜索，全部本地可控。</p>
-      </div>
-      <div class="card">
-        <div class="icon">H</div>
-        <h3>手机控制</h3>
-        <p>Shizuku + 无障碍 + 悬浮窗，让 AI 在授权后替你操作手机。</p>
-      </div>
-      <div class="card">
-        <div class="icon">O</div>
-        <h3>AGPL-3.0 开源</h3>
-        <p>作为 RikkaHub 的衍生作品，继续以 AGPL-3.0 发布，源码完全公开。</p>
-      </div>
-    </section>
-
-    <section class="block" id="changelog">
-      <h2>更新日志</h2>
-      <div class="changelog" id="changelogBody">加载中…</div>
-    </section>
-
-    <section class="block" id="faq">
-      <h2>下载常见问题</h2>
-      <ul class="faq">
-        <li><b>下载太慢：</b>优先使用「加速」按钮（jsDelivr / ghfast 镜像），或按机型选择 arm64 包，体积比通用包小。</li>
-        <li><b>提示安装包已损坏：</b>多数是下载被中断导致文件不完整。请重新下载，并核对文件大小与 SHA-256；仍失败就换另一个下载源。</li>
-        <li><b>无法覆盖安装：</b>1.0.7 使用了新的签名密钥，旧版本需要先卸载再安装；之后版本可正常覆盖升级。</li>
-        <li><b>校验方法：</b>在文件管理器中查看 APK 大小与页面显示一致；或用支持 SHA-256 的工具比对哈希。</li>
-      </ul>
-    </section>
-
-    <section class="block" id="install">
-      <h2>安装步骤</h2>
-      <ol class="step-list">
-        <li>
-          <span class="step-num">1</span>
-          <div><strong>下载 APK</strong><p>在正式版或预览版中选择一个下载，当前仅支持 Android 设备。</p></div>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <div><strong>允许未知来源</strong><p>在「设置 → 安全 → 安装未知应用」中允许当前浏览器或文件管理器安装应用。</p></div>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <div><strong>安装并打开</strong><p>点击 APK 完成安装，首次启动后到「设置 → 服务商」填入你的 API Key 即可使用。</p></div>
-        </li>
-      </ol>
-    </section>
-
-    <footer>
-      <div>
-        LiquidHub 是 <a href="https://github.com/rikkahub/rikkahub" target="_blank" rel="noopener">RikkaHub</a> 的衍生作品 ·
-        遵循 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a> 许可 ·
-        版权归原作者所有
-      </div>
-      <div><a href="https://github.com/2997669349awa-blip/LiquidHub" target="_blank" rel="noopener">源码仓库</a></div>
-    </footer>
+<main id="top">
+<header class="wrap">
+  <div>
+    <span class="pill"><span class="dot"></span> Android · 稳定版 1.0.7 · AGPL-3.0 开源</span>
+    <h1>让 AI <span class="grad">真正动手</span><br/>而不只是聊天</h1>
+    <p class="lead">
+      液态玻璃风格的 Android LLM 客户端，基于 RikkaHub 二次开发。
+      <b>手机控制、工作区免审批、远程桌面、对话框命令</b> —— 它能在你的设备上把活干完。
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>
+        下载 APK
+      </a>
+      <a class="btn ghost" href="https://github.com/2997669349awa-blip/LiquidHub" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0112 6.8c.85 0 1.71.11 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg>
+        查看源码
+      </a>
+    </div>
+    <div class="version-line">
+      <span>◈ 包名 LiquidHub.teto.x</span>
+      <span>◈ Android 8.0+</span>
+      <span>◈ 正式 / 预览双通道更新</span>
+    </div>
   </div>
 
-  <script>
-    // 下载与版本信息来自站点根目录的 updates.json；镜像与校验来自 checksums.json。
-    var OWNER = '2997669349awa-blip';
-    var REPO = 'LiquidHub';
-    var FALLBACK = { stable: { version: '1.0.7', downloads: [] }, preview: null };
-    var checksums = {};
+  <div class="stage">
+    <div class="phone">
+      <div class="phone-in">
+        <div class="notch"></div>
+        <div class="island" id="island"><span class="pulse"></span><span id="islandText">正在打开 相机…</span> ▾</div>
+        <div class="island-panel" id="islandPanel">
+          <div class="ip-title"><span>灵动岛 · 手机控制中</span><span style="color:#4ade80">● 实时</span></div>
+          <div class="ip-msg"><span class="tag">思考</span>用户想拍一张照片，我需要先打开相机应用。</div>
+          <div class="ip-msg"><span class="tag">动作</span>打开应用「相机」→ 已完成</div>
+          <div class="ip-btns"><button onclick="closeIsland()">收回</button><button class="stop" onclick="stopIsland()">停止</button></div>
+        </div>
+        <div class="chat-fake">
+          <div class="bub a">帮我把刚才那张图发到群里</div>
+          <div class="bub b">好的，我先读取屏幕内容，然后打开相册找到那张图。</div>
+          <div class="bub b" style="align-self:flex-start;background:rgba(124,92,255,.18);border:1px solid rgba(124,92,255,.35)">▸ 正在操作手机…</div>
+        </div>
+        <div class="hint">点按顶部灵动岛查看细节 ↓</div>
+      </div>
+    </div>
+  </div>
+</header>
 
-    function setText(id, text) {
-      var el = document.getElementById(id);
-      if (el) el.textContent = text;
-    }
+<section id="features" class="wrap">
+  <div class="sec-head">
+    <div class="kicker">What's inside</div>
+    <h2>它多出来的，正是你想要的</h2>
+    <p>保留上游全部能力，再补上几块让 AI 真正能替你干活的拼图。</p>
+  </div>
+  <div class="bento">
+    <div class="card wide">
+      <span class="mini">全新</span>
+      <div class="ic">◉</div>
+      <h3>手机控制 · 灵动岛</h3>
+      <p>授权后 AI 可打开应用、点击、滑动、输入、截图、读取屏幕。被控时屏幕顶部出现灵动岛胶囊，实时显示它在想什么、在做什么；点按展开全部思考与动作，底部可「收回」或「停止」，停止后立即回到 App。网页端也能发起操作，但必须你在手机上确认。</p>
+      <div class="island-demo">
+        <div class="id-cap" id="idCap" onclick="toggleDemo()"><span class="pulse" style="width:8px;height:8px;border-radius:50%;background:#35d6f0;box-shadow:0 0 10px #35d6f0"></span> 点击这里 · 展开灵动岛演示</div>
+        <div class="id-detail" id="idDetail">
+          <div class="row">🤔 思考：先把当前屏幕内容读出来</div>
+          <div class="row">👆 动作：点击「相册」图标</div>
+          <div class="row">📷 动作：截图并识别图片内容</div>
+          <div class="row" style="color:#4ade80">✓ 已授权 · 可随时点「停止」中断</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ic">⚡</div>
+      <h3>工作区免审批</h3>
+      <p>读写文件、编辑文件默认直接执行，不必每次点确认；高风险的命令与后台任务仍可按需开启审批。</p>
+    </div>
+    <div class="card">
+      <div class="ic">🖥</div>
+      <h3>远程桌面</h3>
+      <p>在工作区装一个图形桌面，AI 能截图、点击、打字、看网页，把复杂的图形任务也接住。</p>
+    </div>
+    <div class="card">
+      <div class="ic">⌘</div>
+      <h3>对话框命令</h3>
+      <p>输入框里以 <code>//</code> 开头即可本地执行，不发给 AI。查看/停止/恢复任务、查看状态，大小写不敏感。</p>
+    </div>
+    <div class="card">
+      <div class="ic">❓</div>
+      <h3>Ask User 工具</h3>
+      <p>绑定工作区的助手会自动获得提问能力，AI 可向你发起单选、多选或自由文本提问，答完继续干活。</p>
+    </div>
+    <div class="card wide">
+      <div class="ic">✦</div>
+      <h3>液态玻璃 · 更好看的 Markdown</h3>
+      <p>Haze 背景模糊叠加多层渐变与边缘高光，毛玻璃与光学折射两种效果可切换。Markdown 渲染同步优化：标题层级更分明、行内代码更清晰、代码块语言标签改为胶囊样式，长文阅读更舒服。</p>
+    </div>
+    <div class="card">
+      <div class="ic">🎭</div>
+      <h3>扮演与网页端</h3>
+      <p>自定义角色独立对话；同源 Web 前端覆盖聊天、助手、技能、文件、设置与手机控制。</p>
+    </div>
+    <div class="card">
+      <div class="ic">↻</div>
+      <h3>更新机制</h3>
+      <p>正式与预览双通道，正式优先；应用内更新直接检查本站清单，不弹上游更新提示。</p>
+    </div>
+  </div>
+</section>
 
-    function labelOf(name) {
-      if (name.indexOf('arm64') >= 0) return 'arm64-v8a（推荐）';
-      if (name.indexOf('x86_64') >= 0) return 'x86_64';
-      if (name.indexOf('universal') >= 0) return '通用包';
-      return name;
-    }
+<section id="showcase" class="wrap">
+  <div class="sec-head">
+    <div class="kicker">Screenshots</div>
+    <h2>看一眼就知道</h2>
+    <p>聊天、模型、服务商、工作区桌面 —— 都是真机界面。</p>
+  </div>
+  <div class="gallery">
+    <figure class="shot"><img src="img/chat.png" loading="lazy" alt="聊天界面"/><figcaption>聊天 · 会话树与流式输出</figcaption></figure>
+    <figure class="shot"><img src="img/models.png" loading="lazy" alt="模型管理"/><figcaption>模型 · 多服务商切换</figcaption></figure>
+    <figure class="shot"><img src="img/assistants.png" loading="lazy" alt="助手系统"/><figcaption>助手 · 提示词与记忆</figcaption></figure>
+    <figure class="shot"><img src="img/desktop.png" loading="lazy" alt="工作区桌面"/><figcaption>工作区 · 图形桌面</figcaption></figure>
+  </div>
+</section>
 
-    function mirrorLinks(file, version) {
-      var links = [{ label: '本站', url: file.url, primary: true }];
-      var isUniversal = file.name.indexOf('universal') >= 0;
-      if (!isUniversal) {
-        links.push({
-          label: 'jsDelivr',
-          url: 'https://cdn.jsdelivr.net/gh/' + OWNER + '/' + REPO + '@gh-pages/' + file.name
-        });
-      }
-      links.push({
-        label: 'ghfast',
-        url: 'https://ghfast.top/https://github.com/' + OWNER + '/' + REPO +
-          '/releases/download/v' + version + '/' + file.name
-      });
-      return links;
-    }
+<section id="download" class="wrap">
+  <div class="dl-wrap">
+    <div class="dl-head">
+      <div class="kicker" style="color:var(--violet)">Download</div>
+      <h2>下载 LiquidHub</h2>
+      <div class="ver"><span class="pill"><span class="dot"></span> 当前版本</span><b>v1.0.7</b><span>· versionCode 200</span></div>
+    </div>
+    <div class="dl-grid">
+      <div class="dl-item rec">
+        <span class="tag">推荐 · 通用包</span>
+        <h4>Universal</h4>
+        <div class="sz">arm64-v8a + x86_64 · 约 66 MB</div>
+        <a class="btn primary" href="https://github.com/2997669349awa-blip/LiquidHub/releases/latest" target="_blank" rel="noopener">下载通用版</a>
+      </div>
+      <div class="dl-item">
+        <span class="tag">手机推荐</span>
+        <h4>arm64-v8a</h4>
+        <div class="sz">绝大多数现代手机 · 约 63 MB</div>
+        <a class="btn ghost" href="https://github.com/2997669349awa-blip/LiquidHub/releases/latest" target="_blank" rel="noopener">下载 arm64</a>
+      </div>
+      <div class="dl-item">
+        <span class="tag">模拟器</span>
+        <h4>x86_64</h4>
+        <div class="sz">PC 模拟器 / x86 设备</div>
+        <a class="btn ghost" href="https://github.com/2997669349awa-blip/LiquidHub/releases/latest" target="_blank" rel="noopener">下载 x86_64</a>
+      </div>
+    </div>
+    <p class="dl-note" id="dlNote">当前为 <b>v1.0.7</b> 正式发布版，点击下载将前往 <a href="https://github.com/2997669349awa-blip/LiquidHub/releases/latest" target="_blank" rel="noopener">GitHub Releases 发布页</a>，在那里选择适合你设备的安装包。发布页同时提供校验信息与历史版本。</p>
+  </div>
+</section>
 
-    function fileRow(file, version) {
-      var row = document.createElement('div');
-      row.className = 'file-row';
+<section class="wrap">
+  <div class="two">
+    <div>
+      <div class="sec-head" style="text-align:left;margin-bottom:22px">
+        <div class="kicker">Install</div><h2 style="font-size:30px">安装步骤</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n"></div><div><b>下载对应架构的 APK</b><span>不确定选哪个就用通用包。</span></div></div>
+        <div class="step"><div class="n"></div><div><b>允许安装未知来源</b><span>首次安装时系统提示，点允许即可。</span></div></div>
+        <div class="step"><div class="n"></div><div><b>授权手机控制（可选）</b><span>Shizuku / 无障碍 / 悬浮窗三件套，按需开启。</span></div></div>
+        <div class="step"><div class="n"></div><div><b>旧版覆盖安装</b><span>包名一致，直接覆盖，数据不丢。</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head" style="text-align:left;margin-bottom:22px">
+        <div class="kicker">FAQ</div><h2 style="font-size:30px">常见问题</h2>
+      </div>
+      <details open><summary>这是基于什么项目的？</summary><p>LiquidHub 是 RikkaHub 的二次开发分支，遵循 AGPL-3.0。在保留上游能力的前提下做了液态玻璃视觉重做，并新增手机控制灵动岛、工作区免审批、对话框命令、Ask User 等能力。</p></details>
+      <details><summary>需要 root 吗？</summary><p>不需要。手机控制通过 Shizuku、无障碍与悬浮窗授权实现，按引导开启即可。部分高级能力依赖 Shizuku。</p></details>
+      <details><summary>和上游 RikkaHub 能共存吗？</summary><p>包名不同（LiquidHub.teto.x），可以同时安装。本页提供的 debug 构建包名带 .debug 后缀，与正式版也可共存。</p></details>
+      <details><summary>数据会上传吗？</summary><p>聊天数据、助手配置与工作区文件都留在你的设备上。模型请求直接发往你配置的服务商。</p></details>
+      <details><summary>怎么反馈问题？</summary><p>到 GitHub 仓库提 Issue：github.com/2997669349awa-blip/LiquidHub</p></details>
+    </div>
+  </div>
+</section>
+</main>
 
-      var name = document.createElement('span');
-      name.className = 'file-name';
-      name.textContent = labelOf(file.name);
-      row.appendChild(name);
+<footer>
+  <div class="wrap">
+    <div><a class="brand" href="#top"><img src="icon.png" alt="" style="width:26px;height:26px;border-radius:8px"/> LiquidHub</a></div>
+    <div>基于 RikkaHub 二次开发 · AGPL-3.0<span class="fdot"></span><a href="https://github.com/2997669349awa-blip/LiquidHub" target="_blank" rel="noopener">GitHub</a><span class="fdot"></span><a href="#download">下载</a></div>
+  </div>
+</footer>
 
-      var size = document.createElement('span');
-      size.className = 'file-size';
-      size.textContent = file.size || '';
-      row.appendChild(size);
-
-      var links = document.createElement('div');
-      links.className = 'file-links';
-      mirrorLinks(file, version).forEach(function (link) {
-        var a = document.createElement('a');
-        a.className = 'mini' + (link.primary ? ' primary' : '');
-        a.href = link.url;
-        a.textContent = link.label;
-        a.setAttribute('download', file.name);
-        links.appendChild(a);
-      });
-      row.appendChild(links);
-
-      var sum = checksums[file.name] && checksums[file.name].sha256;
-      if (sum) {
-        var sha = document.createElement('div');
-        sha.className = 'sha';
-        sha.textContent = 'SHA-256 ' + sum;
-        row.appendChild(sha);
-      }
-      return row;
-    }
-
-    function renderChannel(channel, info, prefix) {
-      var versionEl = document.getElementById(prefix + 'Version');
-      var sizeEl = document.getElementById(prefix + 'Size');
-      var linkEl = document.getElementById(prefix + 'Link');
-      var filesEl = document.getElementById(prefix + 'Files');
-      if (!filesEl) return;
-      filesEl.innerHTML = '';
-
-      if (!info) {
-        if (versionEl) versionEl.textContent = prefix === 'preview' ? '当前暂无预览版' : '暂无';
-        if (sizeEl) sizeEl.textContent = '—';
-        if (linkEl) {
-          linkEl.classList.add('disabled');
-          linkEl.removeAttribute('download');
-          linkEl.href = '#';
-        }
-        return;
-      }
-
-      if (versionEl) versionEl.textContent = 'V' + info.version;
-      var downloads = info.downloads || [];
-      var recommended = downloads.filter(function (f) { return f.name.indexOf('arm64') >= 0; })[0] || downloads[0];
-      if (recommended) {
-        if (linkEl) {
-          linkEl.href = recommended.url;
-          linkEl.setAttribute('download', recommended.name);
-          linkEl.classList.remove('disabled');
-        }
-        if (sizeEl) sizeEl.textContent = recommended.size || '';
-      }
-      downloads.forEach(function (file) {
-        filesEl.appendChild(fileRow(file, info.version));
-      });
-    }
-
-    function render(manifest) {
-      renderChannel('stable', manifest && manifest.stable, 'stable');
-      renderChannel('preview', manifest && manifest.preview, 'preview');
-      var body = document.getElementById('changelogBody');
-      if (body) {
-        var stable = manifest && manifest.stable;
-        body.textContent = (stable && stable.changelog) || '暂无更新说明';
-      }
-      var previewNote = document.getElementById('previewNote');
-      if (previewNote && !(manifest && manifest.preview)) {
-        previewNote.textContent = '当前暂无预览版，发布后会同时出现在这里与 GitHub 预发布。';
-      }
-    }
-
-    Promise.all([
-      fetch('updates.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return FALLBACK; }),
-      fetch('checksums.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; })
-    ]).then(function (results) {
-      checksums = results[1] || {};
-      render(results[0]);
-    });
-
-    var ua = navigator.userAgent || '';
-    if (!/Android/i.test(ua)) {
-      document.getElementById('platformNotice').innerHTML =
-        '注意：下载目前仅支持 Android。当前设备可能无法安装 APK，' +
-        '你仍可下载安装包并传输到 Android 手机上安装。';
-    }
-  </script>
+<script>
+function toggleDemo(){document.getElementById('idDetail').classList.toggle('show')}
+function closeIsland(){document.getElementById('islandPanel').classList.remove('open')}
+function stopIsland(){closeIsland();document.getElementById('islandText').textContent='已停止 · 返回 App'}
+document.getElementById('island').addEventListener('click',function(){document.getElementById('islandPanel').classList.toggle('open')});
+</script>
 </body>
 </html>
