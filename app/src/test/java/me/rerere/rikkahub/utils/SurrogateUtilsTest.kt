@@ -32,7 +32,7 @@ class SurrogateUtilsTest {
     @Test
     fun `lone surrogate swallows backslash and breaks json`() {
         val stored = simulateSqliteRoundTrip(encode("word \"\uD83D\" [action: click]"))
-        assert(stored.contains("👜\""))
+        assert(stored.contains("\uD83D\uDC5C\""))
         assertThrows(SerializationException::class.java) {
             JsonInstant.decodeFromString<List<String>>(stored)
         }
@@ -40,17 +40,17 @@ class SurrogateUtilsTest {
 
     @Test
     fun `replaceLoneSurrogates keeps json intact through sqlite`() {
-        val text = "a\uD83D\" b\uDC5C\\ c😀 d\uD83D"
+        val text = "a\uD83D\" b\uDC5C\\ c\uD83D\uDE00 d\uD83D"
         val stored = simulateSqliteRoundTrip(encode(text).replaceLoneSurrogates())
         assertEquals(
-            listOf("a�\" b�\\ c😀 d�"),
+            listOf("a�\" b�\\ c\uD83D\uDE00 d�"),
             JsonInstant.decodeFromString<List<String>>(stored)
         )
     }
 
     @Test
     fun `replaceLoneSurrogates returns same instance when clean`() {
-        val text = "hello 👜🐢 世界"
+        val text = "hello \uD83D\uDC5C\uD83D\uDC22 世界"
         assertSame(text, text.replaceLoneSurrogates())
     }
 
@@ -66,7 +66,7 @@ class SurrogateUtilsTest {
 
     @Test
     fun `splitSqliteMergedSurrogates keeps other emoji`() {
-        val text = "😀 世界"
+        val text = "\uD83D\uDE00 世界"
         assertSame(text, text.splitSqliteMergedSurrogates())
     }
 }

@@ -22,7 +22,7 @@ class FtsMatchQueryTest {
     @Test
     fun `escapes quotes and keeps surrogate pairs whole`() {
         assertEquals("NEAR(\"引\" \"\"\"\", 2)", build("引\""))
-        assertEquals("NEAR(\"😀\" \"好\", 2)", build("😀好"))
+        assertEquals("NEAR(\"\uD83D\uDE00\" \"好\", 2)", build("\uD83D\uDE00好"))
     }
 
     @Test

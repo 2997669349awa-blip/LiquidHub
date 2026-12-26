@@ -96,7 +96,7 @@ private fun MarkdownPreview() {
                 )
                 MarkdownBlock(
                     content = """
-                    ### 🌍 This is Markdown Test This Markdown Test
+                    ###  This is Markdown Test This Markdown Test
                     1. How many roads must a man walk down
                         * the slings and arrows of outrageous fortune, Or to take arms against a sea of troubles,
                         * by opposing end them.

@@ -21,7 +21,7 @@ import kotlin.uuid.Uuid
 val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
     ProviderSetting.OpenAI(
         id = Uuid.parse("3de58b04-7ac6-4f25-8880-2e2638aeb1d6"),
-        name = "STA1N API🍪",
+        name = "STA1N API",
         baseUrl = "https://sta1n.ai/v1",
         apiKey = "",
         enabled = true,
@@ -89,7 +89,7 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
                     text = "新用户注册送 2 刀",
                     url = "https://api.muteki.site/register?aff=Rikkahub&promo=Rikkahub"
                 ),
-                DescriptionLink(text = "生图工作台🖼️", url = "https://images-2.muteki.site"),
+                DescriptionLink(text = "生图工作台", url = "https://images-2.muteki.site"),
             )
         },
         shortDescription = {

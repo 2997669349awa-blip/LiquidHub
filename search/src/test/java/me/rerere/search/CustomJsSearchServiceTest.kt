@@ -28,15 +28,15 @@ class CustomJsSearchServiceTest {
             assertEquals("POST", request.method)
             assertEquals("token", request.header("X-Test"))
             val body = Buffer().also { request.body!!.writeTo(it) }.readUtf8()
-            assertEquals("{\"query\":\"你好\\n\\\"\\u0001😀\",\"limit\":3}", body)
+            assertEquals("{\"query\":\"你好\\n\\\"\\u0001\uD83D\uDE00\",\"limit\":3}", body)
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                 .code(200).message("OK")
-                .body("""{"results":[{"title":"结果😀","url":"https://example.com","snippet":"内容"}]}""".toResponseBody())
+                .body("""{"results":[{"title":"结果\uD83D\uDE00","url":"https://example.com","snippet":"内容"}]}""".toResponseBody())
                 .build()
         }.build()
         try {
             val result = CustomJsSearchService.search(
-                buildJsonObject { put("query", "你好\n\"\u0001😀") },
+                buildJsonObject { put("query", "你好\n\"\u0001\uD83D\uDE00") },
                 SearchCommonOptions(resultSize = 3),
                 SearchServiceOptions.CustomJsOptions(searchScript = """
                     function search(query, resultSize) {
@@ -50,7 +50,7 @@ class CustomJsSearchServiceTest {
                     }
                 """.trimIndent()),
             ).getOrThrow()
-            assertEquals("结果😀", result.items.single().title)
+            assertEquals("结果\uD83D\uDE00", result.items.single().title)
             assertEquals("内容", result.items.single().text)
         } finally {
             SearchService.httpClient = previousClient

@@ -254,7 +254,7 @@ private fun TestResultItem(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = "✓",
+                    text = "通过",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.extendColors.green6
                 )

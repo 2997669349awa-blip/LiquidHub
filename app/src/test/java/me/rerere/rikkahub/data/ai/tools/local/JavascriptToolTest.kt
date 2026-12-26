@@ -24,9 +24,9 @@ class JavascriptToolTest {
         assertEquals("{\"value\":42}", evaluate("({value: 42})")["result"]?.jsonPrimitive?.content)
         assertEquals("[1,2]", evaluate("[1, 2]")["result"]?.jsonPrimitive?.content)
         assertEquals(JsonNull, evaluate("undefined")["result"])
-        val output = evaluate("console.log('你好', 42); console.warn('注意'); '😀'")
+        val output = evaluate("console.log('你好', 42); console.warn('注意'); '\uD83D\uDE00'")
         assertEquals("[LOG] 你好 42\n[WARN] 注意", output["logs"]?.jsonPrimitive?.content)
-        assertEquals("😀", output["result"]?.jsonPrimitive?.content)
+        assertEquals("\uD83D\uDE00", output["result"]?.jsonPrimitive?.content)
     }
 
     @Test(timeout = 20_000)

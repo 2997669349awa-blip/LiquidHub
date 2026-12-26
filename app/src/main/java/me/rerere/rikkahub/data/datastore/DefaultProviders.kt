@@ -265,7 +265,7 @@ val DEFAULT_PROVIDERS = listOf(
                     appendLine()
                     withLink(LinkAnnotation.Url("https://images-2.muteki.site")) {
                         withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
-                            append("生图工作台🖼️")
+                            append("生图工作台")
                         }
                     }
                 }
@@ -275,7 +275,7 @@ val DEFAULT_PROVIDERS = listOf(
     ),
     ProviderSetting.OpenAI(
         id = Uuid.parse("3de58b04-7ac6-4f25-8880-2e2638aeb1d6"),
-        name = "STA1N API🍪",
+        name = "STA1N API",
         baseUrl = "https://sta1n.ai/v1",
         apiKey = "",
         enabled = true,

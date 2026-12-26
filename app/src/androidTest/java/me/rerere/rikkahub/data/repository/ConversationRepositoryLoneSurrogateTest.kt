@@ -65,7 +65,7 @@ class ConversationRepositoryLoneSurrogateTest {
 
         val stored = database.messageNodeDao().getNodesOfConversationPaged(conversation.id.toString(), 10, 0)
             .single().messages
-        assertTrue(stored, stored.contains("👜\" [action: click]"))
+        assertTrue(stored, stored.contains("\uD83D\uDC5C\" [action: click]"))
     }
 
     @Test
@@ -93,13 +93,13 @@ class ConversationRepositoryLoneSurrogateTest {
                 // 旧版本直接写入的落单代理字符，存进去后已经是坏 JSON
                 node(1, JsonInstant.encodeToString(listOf(UIMessage.assistant("word \"\uD83D\" end")))),
                 node(2, "not json"),
-                node(3, JsonInstant.encodeToString(listOf(UIMessage.user("bye 👜")))),
+                node(3, JsonInstant.encodeToString(listOf(UIMessage.user("bye \uD83D\uDC5C")))),
             )
         )
 
         val loaded = repository.getConversationById(conversation.id)!!
         assertEquals(
-            listOf("hello", "word \"�\" end", "bye 👜"),
+            listOf("hello", "word \"�\" end", "bye \uD83D\uDC5C"),
             loaded.messageNodes.map { text(it.currentMessage) },
         )
     }

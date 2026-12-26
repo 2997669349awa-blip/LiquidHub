@@ -4,13 +4,13 @@
 
 ## 主要特性
 
-- 🎯 **声明式API**: 使用 Compose 风格的声明式权限管理
-- 🔄 **状态管理**: 自动跟踪权限状态变化
-- 💬 **智能对话框**: 自动显示权限请求原因说明
-- 🎨 **Material Design 3**: 遵循最新设计规范
-- 🔧 **灵活配置**: 支持必需/可选权限分类
-- 🔄 **生命周期感知**: 应用从后台回到前台时自动刷新权限状态
-- ⚡ **永久拒绝处理**: 智能处理永久拒绝的权限，引导用户到设置页面
+- **声明式API**: 使用 Compose 风格的声明式权限管理
+- **状态管理**: 自动跟踪权限状态变化
+- **智能对话框**: 自动显示权限请求原因说明
+- **Material Design 3**: 遵循最新设计规范
+- **灵活配置**: 支持必需/可选权限分类
+- **生命周期感知**: 应用从后台回到前台时自动刷新权限状态
+- **永久拒绝处理**: 智能处理永久拒绝的权限，引导用户到设置页面
 
 ## 基本使用
 
@@ -19,32 +19,32 @@
 ```kotlin
 @Composable
 fun CameraScreen() {
-    val cameraPermission = rememberPermissionState(
-        permission = Manifest.permission.CAMERA,
-        usage = { 
-            Text(
-                text = "需要相机权限来拍照和录制视频",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        required = true
-    )
-    
-    PermissionManager(permissionState = cameraPermission) {
-        PermissionCheck(
-            permissionState = cameraPermission,
-            onGranted = {
-                // 权限已授权，显示相机界面
-                CameraContent()
-            },
-            onDenied = { state ->
-                // 权限被拒绝，显示自定义内容
-                Button(onClick = { state.requestPermissions() }) {
-                    Text("请求相机权限")
-                }
-            }
-        )
-    }
+ val cameraPermission = rememberPermissionState(
+ permission = Manifest.permission.CAMERA,
+ usage = {
+ Text(
+ text = "需要相机权限来拍照和录制视频",
+ style = MaterialTheme.typography.bodyMedium
+ )
+ },
+ required = true
+ )
+
+ PermissionManager(permissionState = cameraPermission) {
+ PermissionCheck(
+ permissionState = cameraPermission,
+ onGranted = {
+ // 权限已授权，显示相机界面
+ CameraContent()
+ },
+ onDenied = { state ->
+ // 权限被拒绝，显示自定义内容
+ Button(onClick = { state.requestPermissions() }) {
+ Text("请求相机权限")
+ }
+ }
+ )
+ }
 }
 ```
 
@@ -53,49 +53,49 @@ fun CameraScreen() {
 ```kotlin
 @Composable
 fun MediaScreen() {
-    val mediaPermissions = rememberPermissionState(
-        permissions = setOf(
-            PermissionInfo(
-                permission = Manifest.permission.CAMERA,
-                usage = { 
-                    Text("需要相机权限来拍照")
-                },
-                required = true
-            ),
-            PermissionInfo(
-                permission = Manifest.permission.RECORD_AUDIO,
-                usage = { 
-                    Text("需要录音权限来录制视频")
-                },
-                required = false
-            ),
-            PermissionInfo(
-                permission = Manifest.permission.READ_EXTERNAL_STORAGE,
-                usage = { 
-                    Text("需要存储权限来保存媒体文件")
-                },
-                required = true
-            )
-        )
-    )
-    
-    PermissionManager(permissionState = mediaPermissions) {
-        when {
-            mediaPermissions.allRequiredPermissionsGranted -> {
-                // 所有必需权限已授权
-                MediaContent(hasAudioPermission = mediaPermissions.permissionStates[Manifest.permission.RECORD_AUDIO] == PermissionStatus.Granted)
-            }
-            else -> {
-                // 显示权限请求界面
-                Column {
-                    Text("需要权限才能继续")
-                    Button(onClick = { mediaPermissions.requestPermissions() }) {
-                        Text("请求权限")
-                    }
-                }
-            }
-        }
-    }
+ val mediaPermissions = rememberPermissionState(
+ permissions = setOf(
+ PermissionInfo(
+ permission = Manifest.permission.CAMERA,
+ usage = {
+ Text("需要相机权限来拍照")
+ },
+ required = true
+ ),
+ PermissionInfo(
+ permission = Manifest.permission.RECORD_AUDIO,
+ usage = {
+ Text("需要录音权限来录制视频")
+ },
+ required = false
+ ),
+ PermissionInfo(
+ permission = Manifest.permission.READ_EXTERNAL_STORAGE,
+ usage = {
+ Text("需要存储权限来保存媒体文件")
+ },
+ required = true
+ )
+ )
+ )
+
+ PermissionManager(permissionState = mediaPermissions) {
+ when {
+ mediaPermissions.allRequiredPermissionsGranted -> {
+ // 所有必需权限已授权
+ MediaContent(hasAudioPermission = mediaPermissions.permissionStates[Manifest.permission.RECORD_AUDIO] == PermissionStatus.Granted)
+ }
+ else -> {
+ // 显示权限请求界面
+ Column {
+ Text("需要权限才能继续")
+ Button(onClick = { mediaPermissions.requestPermissions() }) {
+ Text("请求权限")
+ }
+ }
+ }
+ }
+ }
 }
 ```
 
@@ -104,26 +104,26 @@ fun MediaScreen() {
 ```kotlin
 @Composable
 fun PermissionStatusExample() {
-    val permissionState = rememberPermissionState(...)
-    
-    // 检查所有权限
-    if (permissionState.allPermissionsGranted) {
-        Text("所有权限已授权")
-    }
-    
-    // 检查必需权限
-    if (permissionState.allRequiredPermissionsGranted) {
-        Text("必需权限已授权")
-    }
-    
-    // 检查单个权限
-    when (permissionState.permissionStates[Manifest.permission.CAMERA]) {
-        PermissionStatus.Granted -> Text("相机权限已授权")
-        PermissionStatus.Denied -> Text("相机权限被拒绝")
-        PermissionStatus.DeniedPermanently -> Text("相机权限被永久拒绝")
-        PermissionStatus.NotRequested -> Text("相机权限未请求")
-        null -> Text("权限状态未知")
-    }
+ val permissionState = rememberPermissionState(...)
+
+ // 检查所有权限
+ if (permissionState.allPermissionsGranted) {
+ Text("所有权限已授权")
+ }
+
+ // 检查必需权限
+ if (permissionState.allRequiredPermissionsGranted) {
+ Text("必需权限已授权")
+ }
+
+ // 检查单个权限
+ when (permissionState.permissionStates[Manifest.permission.CAMERA]) {
+ PermissionStatus.Granted -> Text("相机权限已授权")
+ PermissionStatus.Denied -> Text("相机权限被拒绝")
+ PermissionStatus.DeniedPermanently -> Text("相机权限被永久拒绝")
+ PermissionStatus.NotRequested -> Text("相机权限未请求")
+ null -> Text("权限状态未知")
+ }
 }
 ```
 
@@ -132,37 +132,37 @@ fun PermissionStatusExample() {
 ```kotlin
 @Composable
 fun ManualPermissionExample() {
-    val permissionState = rememberPermissionState(...)
-    
-    Column {
-        Button(onClick = { 
-            // 请求所有权限
-            permissionState.requestPermissions() 
-        }) {
-            Text("请求所有权限")
-        }
-        
-        Button(onClick = { 
-            // 请求特定权限
-            permissionState.requestPermission(Manifest.permission.CAMERA) 
-        }) {
-            Text("请求相机权限")
-        }
-        
-        Button(onClick = { 
-            // 跳转到应用设置
-            permissionState.openAppSettings() 
-        }) {
-            Text("前往设置")
-        }
-        
-        Button(onClick = { 
-            // 更新权限状态
-            permissionState.updatePermissionStates() 
-        }) {
-            Text("刷新权限状态")
-        }
-    }
+ val permissionState = rememberPermissionState(...)
+
+ Column {
+ Button(onClick = {
+ // 请求所有权限
+ permissionState.requestPermissions()
+ }) {
+ Text("请求所有权限")
+ }
+
+ Button(onClick = {
+ // 请求特定权限
+ permissionState.requestPermission(Manifest.permission.CAMERA)
+ }) {
+ Text("请求相机权限")
+ }
+
+ Button(onClick = {
+ // 跳转到应用设置
+ permissionState.openAppSettings()
+ }) {
+ Text("前往设置")
+ }
+
+ Button(onClick = {
+ // 更新权限状态
+ permissionState.updatePermissionStates()
+ }) {
+ Text("刷新权限状态")
+ }
+ }
 }
 ```
 
@@ -172,9 +172,9 @@ fun ManualPermissionExample() {
 
 ```kotlin
 data class PermissionInfo(
-    val permission: String,        // Android权限字符串
-    val usage: @Composable () -> Unit,  // 权限使用说明
-    val required: Boolean = false  // 是否为必需权限
+ val permission: String, // Android权限字符串
+ val usage: @Composable () -> Unit, // 权限使用说明
+ val required: Boolean = false // 是否为必需权限
 )
 ```
 
@@ -197,10 +197,10 @@ data class PermissionInfo(
 
 ```kotlin
 enum class PermissionStatus {
-    NotRequested,      // 未请求
-    Granted,          // 已授权
-    Denied,           // 被拒绝但可以再次请求
-    DeniedPermanently // 被拒绝且用户选择"不再询问"
+ NotRequested, // 未请求
+ Granted, // 已授权
+ Denied, // 被拒绝但可以再次请求
+ DeniedPermanently // 被拒绝且用户选择"不再询问"
 }
 ```
 

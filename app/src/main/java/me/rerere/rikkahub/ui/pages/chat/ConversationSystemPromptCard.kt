@@ -53,7 +53,7 @@ fun ConversationSystemPromptButton(
             Spacer(Modifier.size(4.dp))
             Text(
                 text = if (!customSystemPrompt.isNullOrBlank()) {
-                    stringResource(R.string.chat_page_conversation_system_prompt) + " ✎"
+                    stringResource(R.string.chat_page_conversation_system_prompt)
                 } else {
                     stringResource(R.string.chat_page_conversation_system_prompt)
                 },

@@ -31,16 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toOffset
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Code
 import me.rerere.hugeicons.stroke.Earth
@@ -61,7 +57,6 @@ import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.SoundEffectPlayer
 import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.plus
-import me.rerere.ui.easteregg.EmojiBurstHost
 
 @Composable
 fun SettingAboutPage() {
@@ -76,21 +71,7 @@ fun SettingAboutPage() {
             soundEffectPlayer.release()
         }
     }
-    val emojiOptions = remember {
-        listOf(
-            "🎉", "✨", "🌟", "💫", "🎊", "🥳", "🎈", "🎆", "🎇", "🧨",
-            "🌈", "🧧", "🎁", "🍬", "🍭", "🍉", "🍓", "🍒", "🍍", "🥭",
-            "🐱", "🐶", "🦊", "🐼", "🦁", "🐯", "🐵", "🦄",
-            "❤️", "🧡", "💛", "💚", "💙", "💜",
-            "🇨🇳", "🌏", "🌍", "🌎",
-            "🤗", "🤩", "😆", "😺", "😸", "🤡",
-            "💡", "🔥", "💥", "🚀", "⭐", "🌙"
-        )
-    }
     val logoLayers = rememberAppLogoLayers()
-    // 表情从 logo 中心喷出，坐标要换算到 EmojiBurstHost 里
-    var hostCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var logoCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,14 +88,7 @@ fun SettingAboutPage() {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor,
     ) { innerPadding ->
-        EmojiBurstHost(
-            modifier = Modifier
-                .fillMaxSize()
-                .onGloballyPositioned { hostCoordinates = it },
-            emojiOptions = emojiOptions,
-            burstCount = 12
-        ) { onBurst ->
-            LazyColumn(
+        LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -144,7 +118,6 @@ fun SettingAboutPage() {
                             modifier = Modifier
                                 .size(136.dp)
                                 .semantics { contentDescription = appName }
-                                .onGloballyPositioned { logoCoordinates = it }
                                 .graphicsLayer {
                                     scaleX = logoScale
                                     scaleY = logoScale
@@ -155,11 +128,6 @@ fun SettingAboutPage() {
                                     interactionSource = interactionSource,
                                     indication = LocalIndication.current,
                                 ) {
-                                    val host = hostCoordinates
-                                    val logo = logoCoordinates
-                                    if (host != null && logo != null && host.isAttached && logo.isAttached) {
-                                        onBurst(host.localPositionOf(logo, logo.size.center.toOffset()))
-                                    }
                                     soundEffectPlayer.play(soundOptions.random())
                                     shapeIndex++
                                 }
@@ -167,7 +135,7 @@ fun SettingAboutPage() {
                         )
 
                         Text(
-                            text = "RikkaHub",
+                            text = appName,
                             style = MaterialTheme.typography.headlineLargeEmphasized.copy(
                                 fontWeight = FontWeight.Black,
                             ),
@@ -225,7 +193,6 @@ fun SettingAboutPage() {
                     }
                 }
             }
-        }
     }
 }
 

@@ -132,7 +132,7 @@ private fun MainPage(vm: DebugVM) {
             .imePadding(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        var avatar: Avatar by remember { mutableStateOf(Avatar.Emoji("😎")) }
+        var avatar: Avatar by remember { mutableStateOf(Avatar.Dummy) }
         UIAvatar(
             value = avatar,
             onUpdate = {

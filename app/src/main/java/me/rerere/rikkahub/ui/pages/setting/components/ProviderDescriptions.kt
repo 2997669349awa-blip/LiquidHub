@@ -104,7 +104,7 @@ fun providerDescription(provider: ProviderSetting) {
                 appendLine()
                 withLink(LinkAnnotation.Url("https://images-2.muteki.site")) {
                     withStyle(SpanStyle(MaterialTheme.colorScheme.primary)) {
-                        append("生图工作台🖼️")
+                        append("生图工作台")
                     }
                 }
             }
