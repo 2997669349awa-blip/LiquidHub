@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import me.rerere.ai.agent.AgentEvent
 import me.rerere.ai.agent.AgentFinishReason
 import me.rerere.ai.agent.RetryAttempt
+import me.rerere.ai.agent.isAdmissionTimeout
 import me.rerere.ai.agent.runAgent
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.provider.BuiltInTools
@@ -53,6 +54,7 @@ import me.rerere.rikkahub.data.ai.prompts.buildCompressPrompt
 import me.rerere.rikkahub.data.ai.tools.InvalidMcpServerNamesException
 import me.rerere.rikkahub.data.ai.tools.shouldUseExternalWebSearch
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.datastore.getAssistantById
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
@@ -320,8 +322,12 @@ class ChatService(
     fun isConversationPersisted(conversationId: Uuid): Boolean =
         sessionManager.snapshot().firstOrNull { it.id == conversationId }?.existsInDatabase ?: true
 
-    suspend fun initializeConversation(conversationId: Uuid) {
-        withLoadedSession(conversationId) { session ->
+    /**
+     * 加载会话并把当前助手切成会话所属的助手。
+     * 会话还不存在时用 [assistantId] 新建（为空则用当前助手）：显式传入，避免其他会话初始化时并发改了当前助手。
+     */
+    suspend fun initializeConversation(conversationId: Uuid, assistantId: Uuid? = null) {
+        withLoadedSession(conversationId, newConversationAssistantId = assistantId) { session ->
             settingsStore.selectAssistant(session.state.value.assistantId)
         }
     }
@@ -337,21 +343,23 @@ class ChatService(
     private suspend fun <T> withLoadedSession(
         conversationId: Uuid,
         createIfMissing: Boolean = true,
+        newConversationAssistantId: Uuid? = null,
         block: suspend (ConversationSession) -> T,
     ): T = sessionManager.withSession(conversationId) { session ->
         session.initialize(
             load = { loadConversation(conversationId) },
             create = {
                 if (!createIfMissing) throw NotFoundException("Conversation not found")
-                newConversation(conversationId)
+                newConversation(conversationId, newConversationAssistantId)
             },
         )
         block(session)
     }
 
-    // 带上助手的预设消息
-    private suspend fun newConversation(conversationId: Uuid): Conversation {
-        val assistant = settingsStore.awaitLoaded().getCurrentAssistant()
+    // 带上助手的预设消息；[assistantId] 为空或助手已被删除时用当前助手
+    private suspend fun newConversation(conversationId: Uuid, assistantId: Uuid? = null): Conversation {
+        val settings = settingsStore.awaitLoaded()
+        val assistant = assistantId?.let { settings.getAssistantById(it) } ?: settings.getCurrentAssistant()
         return Conversation.ofId(
             id = conversationId,
             assistantId = assistant.id,
@@ -937,16 +945,18 @@ class ChatService(
     private fun logRetry(attempt: RetryAttempt) {
         Log.w(
             TAG,
-            "Provider connection failed, retrying in ${attempt.delay} (${attempt.retry}/${attempt.maxRetries})",
+            "Provider request failed, retrying in ${attempt.delay} (${attempt.retry}/${attempt.maxRetries})",
             attempt.cause,
         )
     }
 
     private fun retryStatus(attempt: RetryAttempt): String {
-        val reason = when (attempt.cause) {
-            is UnknownHostException -> R.string.chat_generation_network_unknown_host
-            is SocketTimeoutException -> R.string.chat_generation_network_timeout
-            is ConnectException, is NoRouteToHostException -> R.string.chat_generation_network_unreachable
+        val cause = attempt.cause
+        val reason = when {
+            cause.isAdmissionTimeout() -> R.string.chat_generation_provider_busy
+            cause is UnknownHostException -> R.string.chat_generation_network_unknown_host
+            cause is SocketTimeoutException -> R.string.chat_generation_network_timeout
+            cause is ConnectException || cause is NoRouteToHostException -> R.string.chat_generation_network_unreachable
             else -> R.string.chat_generation_network_disconnected
         }
         return context.getString(

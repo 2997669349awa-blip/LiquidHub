@@ -77,22 +77,6 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
         },
     ),
     ProviderSetting.OpenAI(
-        id = Uuid.parse("aecf04fd-cb5c-4582-aed2-e8bf393923fd"),
-        name = "随想AI网关",
-        baseUrl = "https://sui-xiang.com/v1",
-        apiKey = "",
-        enabled = true,
-        description = {
-            FullDescription(
-                text = "可靠高效的 API 中继服务，提供 Claude、Codex、Gemini 等中继服务。注重隐私·无数据倒卖·无模型掺水，充值额度 1:1，按量付费。多线路冗余、跨区域容灾、自动故障切换，长链路 SSE 不中断。",
-                DescriptionLink(prefix = "官网：", text = "https://sui-xiang.com", url = "https://sui-xiang.com"),
-            )
-        },
-        shortDescription = {
-            ShortDescription("Claude、Codex、Gemini 中继，充值 1:1，按量付费")
-        },
-    ),
-    ProviderSetting.OpenAI(
         id = Uuid.parse("afbc54ad-807e-4455-9594-7d7a546356ad"),
         name = "MaruCode",
         baseUrl = "https://api.muteki.site/v1",
@@ -112,6 +96,60 @@ val RECOMMENDED_PROVIDERS: List<ProviderSetting> = listOf(
             ShortDescription("自营号池，Codex 0.25x、CC 1.5x，汇率 1:1")
         },
         useResponseApi = true,
+    ),
+    ProviderSetting.OpenAI(
+        id = SEAN_AI_PROVIDER_ID,
+        name = "Sean AI",
+        baseUrl = "https://api.seanaiai.org/v1",
+        apiKey = SEAN_AI_TRIAL_API_KEY,
+        enabled = true,
+        models = SEAN_AI_MODELS,
+        description = {
+            FullDescription(
+                text = "免注册打开直接试聊！支持 Gemini、DeepSeek、Claude、入梦等主力模型，包月不限次数畅聊，注册签到还送免费额度。",
+                DescriptionLink(text = "开通包月无限卡", url = "https://go.toter.me/buy?from=rikkahub"),
+                DescriptionLink(text = "官网 / 免费领额度", url = "https://go.toter.me/rikkahub?from=rikkahub"),
+            )
+        },
+        shortDescription = {
+            ShortDescription("免注册开箱即聊 · 包月畅聊 Gemini / DeepSeek / Claude / 入梦")
+        },
+    ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("66b91691-6ea3-43d5-9cbf-256adf719206"),
+        name = "小力孩文游AI",
+        baseUrl = "https://wen.ygxnhzy.cn/v1",
+        apiKey = "",
+        enabled = true,
+        description = {
+            FullDescription(
+                text = "主打 DeepSeek 系列（v3.2 满血版；v4pro、4.1、1017 全天谷价），为角色扮演与长剧情打造",
+                DescriptionLink(prefix = "官网：", text = "https://wen.ygxnhzy.cn", url = "https://wen.ygxnhzy.cn"),
+            )
+        },
+        shortDescription = {
+            ShortDescription("主打 DeepSeek 系列，为角色扮演与长剧情打造")
+        },
+    ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("12570f38-c170-4ef6-b92c-d02f5646902a"),
+        name = "砂糖酒馆",
+        baseUrl = "https://ai.ota1245.top/v1",
+        apiKey = "",
+        enabled = true,
+        description = {
+            FullDescription(
+                text = "主营角色聊天，按次收费，价格透明。提供 Gemini、Claude、DeepSeek 等主流文本模型，以及 NAI 生图和视频模型。注重隐私，无数据倒卖，无模型掺水，充值额度 1:1。",
+                DescriptionLink(
+                    prefix = "注册：",
+                    text = "https://ai.ota1245.top",
+                    url = "https://ai.ota1245.top/sign-up?aff=ESIF"
+                ),
+            )
+        },
+        shortDescription = {
+            ShortDescription("主营角色聊天，按次收费，Gemini / Claude / DeepSeek / NAI 生图")
+        },
     ),
 )
 
