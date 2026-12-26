@@ -56,25 +56,6 @@ sealed class ProviderSetting {
     abstract val customHeaders: List<CustomHeader>
 
     abstract val builtIn: Boolean
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
-=======
-    abstract val description:
-        @Composable()
-        () -> Unit
-    abstract val shortDescription:
-        @Composable()
-        () -> Unit
-
-    fun addModel(model: Model): ProviderSetting = copyProvider(models = models + model)
-
-    fun editModel(model: Model): ProviderSetting =
-        copyProvider(models = models.map { if (it.id == model.id) model.copy() else it })
-
-    fun delModel(model: Model): ProviderSetting = copyProvider(models = models.filter { it.id != model.id })
-
-    fun moveMove(from: Int, to: Int): ProviderSetting =
-        copyProvider(models = models.toMutableList().apply { add(to, removeAt(from)) })
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
 
     abstract fun copyProvider(
         id: Uuid = this.id,
@@ -95,20 +76,12 @@ sealed class ProviderSetting {
         override val quotaQuery: QuotaQuery = QuotaQuery(),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         var apiKey: String = "",
         var baseUrl: String = "https://api.openai.com/v1",
-=======
-        @Transient override val description: @Composable (() -> Unit) = {},
-        @Transient override val shortDescription: @Composable (() -> Unit) = {},
-        override var apiKey: String = "",
-        override var baseUrl: String = "https://api.openai.com/v1",
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
         var chatCompletionsPath: String = "/chat/completions",
         var useResponseApi: Boolean = false,
         var includeHistoryReasoning: Boolean = true,
         var responsesPath: String = "/responses",
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
     ) : ProviderSetting() {
         override fun addModel(model: Model): ProviderSetting = copy(models = models + model)
 
@@ -123,10 +96,6 @@ sealed class ProviderSetting {
                 val model = removeAt(from)
                 add(to, model)
             })
-=======
-    ) : ApiKey() {
-        override fun withQuotaQuery(query: QuotaQuery): ApiKey = copy(quotaQuery = query)
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
 
         override fun copyProvider(
             id: Uuid,
@@ -135,7 +104,6 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         ): ProviderSetting = copy(
             id = id,
             enabled = enabled,
@@ -144,22 +112,6 @@ sealed class ProviderSetting {
             builtIn = builtIn,
             balanceOption = balanceOption,
         )
-=======
-            description: @Composable (() -> Unit),
-            shortDescription: @Composable (() -> Unit),
-        ): ProviderSetting {
-            return this.copy(
-                id = id,
-                enabled = enabled,
-                name = name,
-                models = models,
-                customHeaders = customHeaders,
-                builtIn = builtIn,
-                description = description,
-                shortDescription = shortDescription
-            )
-        }
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
     }
 
     @Serializable
@@ -173,22 +125,14 @@ sealed class ProviderSetting {
             QuotaQuery(headers = listOf(CustomHeader("x-goog-api-key", "{{apiKey}}"))),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         var apiKey: String = "",
         var baseUrl: String = "https://generativelanguage.googleapis.com/v1beta",
-=======
-        @Transient override val description: @Composable (() -> Unit) = {},
-        @Transient override val shortDescription: @Composable (() -> Unit) = {},
-        override var apiKey: String = "",
-        override var baseUrl: String = "https://generativelanguage.googleapis.com/v1beta",
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
         var vertexAI: Boolean = false,
         var useServiceAccount: Boolean = false,
         var privateKey: String = "", // only for vertex AI service account
         var serviceAccountEmail: String = "", // only for vertex AI service account
         var location: String = "us-central1", // only for vertex AI service account
         var projectId: String = "", // only for vertex AI service account
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
     ) : ProviderSetting() {
         override fun addModel(model: Model): ProviderSetting = copy(models = models + model)
 
@@ -203,11 +147,6 @@ sealed class ProviderSetting {
                 val model = removeAt(from)
                 add(to, model)
             })
-=======
-        var useInteractionsApi: Boolean = false, // ignored when vertex AI is enabled
-    ) : ApiKey() {
-        override fun withQuotaQuery(query: QuotaQuery): ApiKey = copy(quotaQuery = query)
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
 
         override fun copyProvider(
             id: Uuid,
@@ -216,7 +155,6 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         ): ProviderSetting = copy(
             id = id,
             enabled = enabled,
@@ -225,22 +163,6 @@ sealed class ProviderSetting {
             builtIn = builtIn,
             balanceOption = balanceOption,
         )
-=======
-            description: @Composable (() -> Unit),
-            shortDescription: @Composable (() -> Unit),
-        ): ProviderSetting {
-            return this.copy(
-                id = id,
-                enabled = enabled,
-                name = name,
-                models = models,
-                customHeaders = customHeaders,
-                builtIn = builtIn,
-                description = description,
-                shortDescription = shortDescription,
-            )
-        }
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
     }
 
     @Serializable
@@ -253,7 +175,6 @@ sealed class ProviderSetting {
         override val quotaQuery: QuotaQuery = QuotaQuery(headers = listOf(CustomHeader("x-api-key", "{{apiKey}}"))),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         var apiKey: String = "",
         var baseUrl: String = "https://api.anthropic.com/v1",
         var promptCaching: Boolean = false,
@@ -272,16 +193,6 @@ sealed class ProviderSetting {
                 val model = removeAt(from)
                 add(to, model)
             })
-=======
-        @Transient override val description: @Composable (() -> Unit) = {},
-        @Transient override val shortDescription: @Composable (() -> Unit) = {},
-        override var apiKey: String = "",
-        override var baseUrl: String = "https://api.anthropic.com/v1",
-        var promptCaching: Boolean = false,
-        var promptCacheTtl: ClaudePromptCacheTtl = ClaudePromptCacheTtl.FIVE_MINUTES,
-    ) : ApiKey() {
-        override fun withQuotaQuery(query: QuotaQuery): ApiKey = copy(quotaQuery = query)
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
 
         override fun copyProvider(
             id: Uuid,
@@ -290,7 +201,6 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderSetting.kt
         ): ProviderSetting = copy(
             id = id,
             enabled = enabled,
@@ -299,124 +209,6 @@ sealed class ProviderSetting {
             balanceOption = balanceOption,
             builtIn = builtIn,
         )
-=======
-            description: @Composable (() -> Unit),
-            shortDescription: @Composable (() -> Unit),
-        ): ProviderSetting {
-            return this.copy(
-                id = id,
-                enabled = enabled,
-                name = name,
-                models = models,
-                customHeaders = customHeaders,
-                builtIn = builtIn,
-                description = description,
-                shortDescription = shortDescription,
-            )
-        }
-    }
-
-    /** 用 API Key 鉴权、地址可以自填的提供商 */
-    @Serializable
-    sealed class ApiKey : ProviderSetting() {
-        abstract val apiKey: String
-        abstract val baseUrl: String
-
-        /** 用户自定义的额度查询 */
-        abstract val quotaQuery: QuotaQuery
-
-        abstract fun withQuotaQuery(query: QuotaQuery): ApiKey
-    }
-
-    /**
-     * 绑定官方账号的提供商。
-     *
-     * 没有 baseUrl 和 apiKey：请求地址由具体类型写死，凭据只能通过账号登录获得，保证 token
-     * 不会被发到第三方地址。凭据由 app 层的账号管理负责登录、刷新和写回，界面编辑不应改动它。
-     */
-    @Serializable
-    sealed class Account : ProviderSetting() {
-        /** 未登录时为 null */
-        abstract val credential: OAuthCredential?
-
-        abstract fun withCredential(credential: OAuthCredential?): Account
-    }
-
-    @Serializable
-    @SerialName("chatgpt")
-    data class ChatGPT(
-        override val id: Uuid = Uuid.random(),
-        override val enabled: Boolean = true,
-        override val name: String = "ChatGPT",
-        override val models: List<Model> = emptyList(),
-        override val customHeaders: List<CustomHeader> = emptyList(),
-        @Transient override val builtIn: Boolean = false,
-        @Transient override val description: @Composable (() -> Unit) = {},
-        @Transient override val shortDescription: @Composable (() -> Unit) = {},
-        override val credential: OAuthCredential? = null,
-    ) : Account() {
-        override fun withCredential(credential: OAuthCredential?): Account = copy(credential = credential)
-
-        override fun copyProvider(
-            id: Uuid,
-            enabled: Boolean,
-            name: String,
-            models: List<Model>,
-            customHeaders: List<CustomHeader>,
-            builtIn: Boolean,
-            description: @Composable (() -> Unit),
-            shortDescription: @Composable (() -> Unit),
-        ): ProviderSetting {
-            return this.copy(
-                id = id,
-                enabled = enabled,
-                name = name,
-                models = models,
-                customHeaders = customHeaders,
-                builtIn = builtIn,
-                description = description,
-                shortDescription = shortDescription,
-            )
-        }
-    }
-
-    @Serializable
-    @SerialName("grok")
-    data class Grok(
-        override val id: Uuid = Uuid.random(),
-        override val enabled: Boolean = true,
-        override val name: String = "Grok",
-        override val models: List<Model> = emptyList(),
-        override val customHeaders: List<CustomHeader> = emptyList(),
-        @Transient override val builtIn: Boolean = false,
-        @Transient override val description: @Composable (() -> Unit) = {},
-        @Transient override val shortDescription: @Composable (() -> Unit) = {},
-        override val credential: OAuthCredential? = null,
-    ) : Account() {
-        override fun withCredential(credential: OAuthCredential?): Account = copy(credential = credential)
-
-        override fun copyProvider(
-            id: Uuid,
-            enabled: Boolean,
-            name: String,
-            models: List<Model>,
-            customHeaders: List<CustomHeader>,
-            builtIn: Boolean,
-            description: @Composable (() -> Unit),
-            shortDescription: @Composable (() -> Unit),
-        ): ProviderSetting {
-            return this.copy(
-                id = id,
-                enabled = enabled,
-                name = name,
-                models = models,
-                customHeaders = customHeaders,
-                builtIn = builtIn,
-                description = description,
-                shortDescription = shortDescription,
-            )
-        }
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt
     }
 
     companion object {

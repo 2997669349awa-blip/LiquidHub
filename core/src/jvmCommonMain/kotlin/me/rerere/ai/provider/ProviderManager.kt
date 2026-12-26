@@ -1,10 +1,5 @@
 package me.rerere.ai.provider
 
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderManager.kt
-=======
-import android.content.Context
-import me.rerere.ai.provider.providers.chatgpt.ChatGPTProvider
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderManager.kt
 import me.rerere.ai.provider.providers.claude.ClaudeProvider
 import me.rerere.ai.provider.providers.google.GoogleProvider
 import me.rerere.ai.provider.providers.grok.GrokProvider
@@ -15,31 +10,15 @@ import java.io.File
 /**
  * Provider管理器，负责注册和获取Provider实例
  */
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderManager.kt
 class ProviderManager(client: OkHttpClient, cacheDir: File? = null) {
-=======
-class ProviderManager(
-    client: OkHttpClient,
-    context: Context,
-    accountCredentials: AccountCredentialProvider,
-) {
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderManager.kt
     // 存储已注册的Provider实例
     private val providers = mutableMapOf<String, Provider<*>>()
 
     init {
         // 注册默认Provider
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/ProviderManager.kt
         registerProvider("openai", OpenAIProvider(client, cacheDir))
         registerProvider("google", GoogleProvider(client, cacheDir))
         registerProvider("claude", ClaudeProvider(client, cacheDir))
-=======
-        registerProvider("openai", OpenAIProvider(client, context))
-        registerProvider("google", GoogleProvider(client, context))
-        registerProvider("claude", ClaudeProvider(client, context))
-        registerProvider("chatgpt", ChatGPTProvider(client, accountCredentials))
-        registerProvider("grok", GrokProvider(client, accountCredentials))
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/ProviderManager.kt
     }
 
     /**

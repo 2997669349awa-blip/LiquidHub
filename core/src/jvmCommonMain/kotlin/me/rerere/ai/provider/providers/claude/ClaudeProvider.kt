@@ -233,7 +233,6 @@ private fun StreamChunk.maxClaudeServerToolIndex(): Int? {
 
 private fun ServerToolMetadata.maxIndex(): Int? = listOfNotNull(callIndex, resultIndex).maxOrNull()
 
-<<<<<<< HEAD:core/src/jvmCommonMain/kotlin/me/rerere/ai/provider/providers/claude/ClaudeProvider.kt
 private fun TokenUsage?.sum(other: TokenUsage?): TokenUsage? {
     if (this == null) return other
     if (other == null) return this
@@ -247,10 +246,6 @@ private fun TokenUsage?.sum(other: TokenUsage?): TokenUsage? {
 
 class ClaudeProvider(private val client: OkHttpClient, cacheDir: File? = null) : Provider<ProviderSetting.Claude> {
     private val keyRoulette = if (cacheDir != null) KeyRoulette.lru(cacheDir) else KeyRoulette.default()
-=======
-class ClaudeProvider(private val client: OkHttpClient, context: Context? = null) : Provider<ProviderSetting.Claude> {
-    private val keyRoulette = if (context != null) KeyRoulette.lru(context) else KeyRoulette.default()
->>>>>>> upstream/master:ai/src/main/java/me/rerere/ai/provider/providers/claude/ClaudeProvider.kt
 
     override suspend fun getQuota(providerSetting: ProviderSetting.Claude): ProviderQuota? =
         client.runQuotaQuery(providerSetting) {
